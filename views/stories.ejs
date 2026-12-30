@@ -1,0 +1,98 @@
+<%- include('partials/head', { title, description }) %>
+<%- include('partials/header', { active, address, phone }) %>
+
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <div class="crumb">Home / Patient stories</div>
+      <h1>Patient stories</h1>
+      <p>Real words from people who let us look after them — anonymised and shared with permission. Names are shortened to protect privacy.</p>
+    </div>
+  </div>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="story-feature reveal">
+        <img src="<%= featured.photo %>" width="520" height="520" alt="Portrait of <%= featured.name %>, a patient at Cedar Ridge Medical Center" />
+        <div class="sf-body">
+          <span class="eyebrow">Featured story · <%= deptName(featured.dept) %></span>
+          <h2><%= featured.headline %></h2>
+          <blockquote>“<%= featured.quote %>”</blockquote>
+          <div class="who">
+            <span class="avatar" aria-hidden="true"><%= featured.initials %></span>
+            <span><b><%= featured.name %></b><span style="color:#7b8d89"><%= featured.city %>, TX · <%= featured.treatment %></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow"><%= count %> stories</span>
+        <h2>Every one of these started with a phone call or a walk-in.</h2>
+        <p>Stories are grouped by department so you can read about care close to your own situation.</p>
+      </div>
+      <div class="story-grid">
+        <% stories.forEach(function (s) { %>
+          <article class="story-card reveal">
+            <div class="sc-head">
+              <% if (s.photo) { %>
+                <img src="<%= s.photo %>" width="52" height="52" alt="Portrait of <%= s.name %>" />
+              <% } else { %>
+                <span class="avatar" aria-hidden="true"><%= s.initials %></span>
+              <% } %>
+              <span>
+                <h3><%= s.headline %></h3>
+                <span class="sc-meta"><%= s.name %>, <%= s.age %> · <%= s.city %>, TX</span>
+              </span>
+            </div>
+            <blockquote>“<%= s.quote %>”</blockquote>
+            <div class="sc-foot">
+              <span class="chip"><%= deptName(s.dept) %></span>
+              <span class="chip"><%= s.year %></span>
+              <span class="chip warm"><%= s.treatment %></span>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="sec-head center">
+        <span class="eyebrow" style="justify-content:center">Inside the hospital</span>
+        <h2>The places these stories happened.</h2>
+      </div>
+      <div class="photo-grid">
+        <a class="photo-card wide" href="/departments">
+          <img src="/images/emergency.jpg" width="1200" height="675" alt="Triage desk in the emergency department" />
+          <figcaption>Emergency Department<span>Open 24 hours</span></figcaption>
+        </a>
+        <a class="photo-card" href="/departments">
+          <img src="/images/maternity.jpg" width="1200" height="1200" alt="A mother holding her newborn in a maternity room" />
+          <figcaption>Maternity<span>Private suites</span></figcaption>
+        </a>
+        <a class="photo-card" href="/departments">
+          <img src="/images/pediatrics.jpg" width="1200" height="900" alt="A pediatrician examining a young child" />
+          <figcaption>Pediatrics<span>Child-friendly rooms</span></figcaption>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta-band">
+        <div>
+          <h2>Have a story of your own?</h2>
+          <p>We read every piece of feedback. Compliments are shared with the team, and concerns go straight to the patient-experience office.</p>
+        </div>
+        <a class="btn btn-primary" href="/contact">Share your feedback</a>
+      </div>
+    </div>
+  </section>
+
+<%- include('partials/footer') %>

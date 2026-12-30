@@ -1,0 +1,57 @@
+<%- include('partials/head', { title, description }) %>
+<%- include('partials/header', { active, address, phone }) %>
+
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <div class="crumb">Home / Find a doctor</div>
+      <h1>Find a doctor</h1>
+      <p>Filter by department, then book directly into that physician's next available appointment.</p>
+    </div>
+  </div>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="filters" role="group" aria-label="Filter doctors by department">
+        <a class="filter" href="/doctors" aria-pressed="<%= activeDept === 'all' %>">All departments</a>
+        <% departments.forEach(function (d) { %>
+          <a class="filter" href="/doctors?dept=<%= d.id %>" aria-pressed="<%= activeDept === d.id %>"><%= d.name %></a>
+        <% }); %>
+      </div>
+
+      <p class="price-note" style="margin-bottom:18px">
+        Showing <b><%= doctors.length %></b> physician<%= doctors.length === 1 ? '' : 's' %><%= activeDept === 'all' ? '' : ' in ' + deptName(activeDept) %>.
+      </p>
+
+      <div class="grid g-3">
+        <% doctors.forEach(function (d) { %>
+          <article class="doctor-profile-card" data-dept="<%= d.dept %>">
+            <div class="doctor-profile-top">
+              <span class="doctor-avatar" aria-hidden="true"><%= d.initials %><span class="doctor-avatar-mark"><%- icon('sparkle', 14) %></span></span>
+              <span class="doctor-availability"><i aria-hidden="true"></i>Appointments open</span>
+            </div>
+            <div class="doctor-profile-name">
+              <span class="doctor-specialty"><%- icon('stethoscope', 14) %><%= deptName(d.dept) %></span>
+              <h2><%= d.name %></h2>
+              <p><%= d.role %></p>
+            </div>
+            <div class="doctor-profile-stats">
+              <div><b><%= d.years %></b><span>Years experience</span></div>
+              <div><b><%= d.fee %></b><span>Visit fee</span></div>
+            </div>
+            <div class="doctor-profile-hours">
+              <span class="doctor-hours-icon" aria-hidden="true"><%- icon('calendar', 17) %></span>
+              <span><small>Clinic hours</small><b><%= d.days %></b></span>
+              <%- icon('arrowUpRight', 17, 'doctor-hours-arrow') %>
+            </div>
+            <a class="btn btn-primary btn-block doctor-book" href="/appointments?dept=<%= d.dept %>&amp;doctor=<%= encodeURIComponent(d.name) %>">Book an appointment <%- icon('arrow', 15) %></a>
+          </article>
+        <% }); %>
+        <% if (!doctors.length) { %>
+          <p class="empty">No physicians listed in this department yet.</p>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+<%- include('partials/footer') %>

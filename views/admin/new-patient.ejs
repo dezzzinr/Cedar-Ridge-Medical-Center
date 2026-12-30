@@ -1,0 +1,117 @@
+<%- include('../partials/admin-top', { title, active: '/admin/patients/new' }) %>
+
+<div class="admin-head">
+  <div>
+    <span class="eyebrow">Registration</span>
+    <h1>Register a patient</h1>
+    <p class="admin-lead">Demographics only. Conditions, reports and bills are added on the patient's chart afterwards.</p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-ghost" href="/admin/patients">Cancel</a>
+  </div>
+</div>
+
+<% if (Object.keys(errors).length) { %>
+  <div class="alert alert-error" role="alert"><%- icon('alert', 16) %><span>Check the highlighted fields and try again.</span></div>
+<% } %>
+
+<form class="card admin-form" method="post" action="/admin/patients" novalidate>
+  <fieldset>
+    <legend>Identity</legend>
+    <div class="grid2">
+      <div class="field">
+        <label for="first">First name</label>
+        <input id="first" name="first" value="<%= values.first || '' %>" class="<%= errors.first ? 'invalid' : '' %>" required />
+        <% if (errors.first) { %><span class="err"><%= errors.first %></span><% } %>
+      </div>
+      <div class="field">
+        <label for="last">Last name</label>
+        <input id="last" name="last" value="<%= values.last || '' %>" class="<%= errors.last ? 'invalid' : '' %>" required />
+        <% if (errors.last) { %><span class="err"><%= errors.last %></span><% } %>
+      </div>
+      <div class="field">
+        <label for="dob">Date of birth</label>
+        <input id="dob" name="dob" type="date" max="<%= today %>" value="<%= values.dob || '' %>" class="<%= errors.dob ? 'invalid' : '' %>" required />
+        <% if (errors.dob) { %><span class="err"><%= errors.dob %></span><% } %>
+      </div>
+      <div class="field">
+        <label for="sex">Sex</label>
+        <select id="sex" name="sex">
+          <% ['Female','Male','Other','Not recorded'].forEach(function (s) { %>
+            <option value="<%= s %>"<%= (values.sex || '') === s ? ' selected' : '' %>><%= s %></option>
+          <% }); %>
+        </select>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Contact</legend>
+    <div class="grid2">
+      <div class="field">
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" value="<%= values.phone || '' %>" placeholder="(512) 555-0142" class="<%= errors.phone ? 'invalid' : '' %>" required />
+        <% if (errors.phone) { %><span class="err"><%= errors.phone %></span><% } %>
+      </div>
+      <div class="field">
+        <label for="email">Email <span class="hint">(optional)</span></label>
+        <input id="email" name="email" type="email" value="<%= values.email || '' %>" class="<%= errors.email ? 'invalid' : '' %>" />
+        <% if (errors.email) { %><span class="err"><%= errors.email %></span><% } %>
+      </div>
+    </div>
+    <div class="field">
+      <label for="line1">Street address</label>
+      <input id="line1" name="line1" value="<%= values.line1 || '' %>" />
+    </div>
+    <div class="grid2-3">
+      <div class="field">
+        <label for="city">City</label>
+        <input id="city" name="city" value="<%= values.city || 'Round Rock' %>" />
+      </div>
+      <div class="field">
+        <label for="state">State</label>
+        <input id="state" name="state" value="<%= values.state || 'TX' %>" maxlength="2" class="<%= errors.state ? 'invalid' : '' %>" />
+        <% if (errors.state) { %><span class="err"><%= errors.state %></span><% } %>
+      </div>
+      <div class="field">
+        <label for="zip">ZIP</label>
+        <input id="zip" name="zip" value="<%= values.zip || '' %>" inputmode="numeric" maxlength="5" class="<%= errors.zip ? 'invalid' : '' %>" />
+        <% if (errors.zip) { %><span class="err"><%= errors.zip %></span><% } %>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Insurance &amp; clinical flags</legend>
+    <div class="grid2">
+      <div class="field">
+        <label for="insuranceProvider">Plan / payer <span class="hint">(optional)</span></label>
+        <input id="insuranceProvider" name="insuranceProvider" value="<%= values.insuranceProvider || '' %>" placeholder="Blue Cross Blue Shield" />
+      </div>
+      <div class="field">
+        <label for="insuranceMemberId">Member ID <span class="hint">(optional)</span></label>
+        <input id="insuranceMemberId" name="insuranceMemberId" value="<%= values.insuranceMemberId || '' %>" />
+      </div>
+    </div>
+    <div class="field">
+      <label for="photo">Profile photo <span class="hint">(optional — /images/patients/name.jpg or https URL)</span></label>
+      <input id="photo" name="photo" value="<%= values.photo || '' %>" placeholder="/images/patients/amelia.jpg" class="<%= errors.photo ? 'invalid' : '' %>" />
+      <% if (errors.photo) { %><span class="err"><%= errors.photo %></span><% } %>
+    </div>
+    <div class="field">
+      <label for="allergies">Allergies</label>
+      <input id="allergies" name="allergies" value="<%= values.allergies || '' %>" placeholder="Penicillin, latex…" />
+    </div>
+    <div class="field">
+      <label for="notes">Registration notes</label>
+      <textarea id="notes" name="notes"><%= values.notes || '' %></textarea>
+    </div>
+  </fieldset>
+
+  <div class="admin-form-actions">
+    <button class="btn btn-primary" type="submit">Register patient &amp; issue reference code</button>
+    <a class="btn btn-ghost" href="/admin/patients">Cancel</a>
+  </div>
+</form>
+
+<%- include('../partials/admin-bottom') %>

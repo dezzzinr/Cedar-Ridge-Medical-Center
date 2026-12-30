@@ -1,0 +1,19 @@
+<div class="translator-wrap" data-translator-ui>
+  <button class="translator-trigger" type="button" data-translate-toggle aria-label="Language" title="Language" aria-expanded="false" aria-controls="siteLanguagePopover">
+    <%- icon('globe', 20) %>
+  </button>
+  <div class="popover language-popover" id="siteLanguagePopover" data-translate-popover hidden>
+    <div class="popover-title">Language <span class="language-translating" data-translate-status role="status" aria-live="polite"></span></div>
+    <div class="language-options">
+      <button class="language-option selected" type="button" data-translate-language="en" aria-pressed="true"><span class="language-flag">🇺🇸</span><span class="language-name">English</span><%- icon('check', 15) %></button>
+      <button class="language-option" type="button" data-translate-language="es" aria-pressed="false"><span class="language-flag">🇪🇸</span><span class="language-name">Español</span><%- icon('check', 15) %></button>
+      <button class="language-option" type="button" data-translate-language="de" aria-pressed="false"><span class="language-flag">🇩🇪</span><span class="language-name">Deutsch</span><%- icon('check', 15) %></button>
+      <button class="language-option" type="button" data-translate-language="fr" aria-pressed="false"><span class="language-flag">🇫🇷</span><span class="language-name">Français</span><%- icon('check', 15) %></button>
+      <button class="language-option" type="button" data-translate-language="zh" aria-pressed="false"><span class="language-flag">🇨🇳</span><span class="language-name">中文（简体）</span><%- icon('check', 15) %></button>
+      <button class="language-option" type="button" data-translate-language="ru" aria-pressed="false"><span class="language-flag">🇷🇺</span><span class="language-name">Русский</span><%- icon('check', 15) %></button>
+      <button class="language-option" type="button" data-translate-language="ar" aria-pressed="false"><span class="language-flag">🇸🇦</span><span class="language-name">العربية</span><%- icon('check', 15) %></button>
+      <button class="language-option" type="button" data-translate-language="pt" aria-pressed="false"><span class="language-flag">🇵🇹</span><span class="language-name">Português</span><%- icon('check', 15) %></button>
+    </div>
+    <p class="translator-message" data-translate-message></p>
+  </div>
+</div>

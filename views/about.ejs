@@ -1,0 +1,102 @@
+<%- include('partials/head', { title, description }) %>
+<%- include('partials/header', { active, address, phone }) %>
+
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <div class="crumb">Home / About us</div>
+      <h1>About Cedar Ridge</h1>
+      <p>A physician-led community hospital in Round Rock, built in 2009 and still run by the clinicians who work here.</p>
+    </div>
+  </div>
+
+  <section class="band">
+    <div class="wrap split">
+      <img src="/images/exterior.jpg" width="1400" height="788" alt="Exterior of Cedar Ridge Medical Center at golden hour" style="aspect-ratio:4/3;height:auto" />
+      <div>
+        <span class="eyebrow">Our mission</span>
+        <h2>Specialist medicine, without the long drive.</h2>
+        <p>Before Cedar Ridge opened, families in east Round Rock travelled to Austin for a cardiologist or a scan. We built a hospital close enough to reach in an emergency and good enough that you would choose it anyway.</p>
+        <p>Today 36 board-certified physicians cover 18 specialties across 120 inpatient beds, with a 24-hour emergency department, laboratory, imaging suite and pharmacy under one roof.</p>
+        <div class="stats" style="grid-template-columns:1fr 1fr;margin-top:26px;padding:26px 24px">
+          <div class="stat"><b>2009</b><span>Opened to patients</span></div>
+          <div class="stat"><b>36</b><span>Physicians</span></div>
+          <div class="stat"><b>120</b><span>Inpatient beds</span></div>
+          <div class="stat"><b>18</b><span>Specialties</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt">
+    <div class="wrap cols-9-11">
+      <div>
+        <span class="eyebrow">Our history</span>
+        <h2>Seventeen years, one car park.</h2>
+        <p>We have grown one department at a time, usually because patients told us what they needed next.</p>
+      </div>
+      <ol class="timeline">
+        <li><span class="yr">2009</span><div class="tl-body"><b>44 beds and one operating theatre</b><span>Founded by six physicians with a 24-hour emergency department.</span></div></li>
+        <li><span class="yr">2012</span><div class="tl-body"><b>Maternity wing opens</b><span>Eight private suites and a level-II nursery; our first baby arrived that March.</span></div></li>
+        <li><span class="yr">2015</span><div class="tl-body"><b>Cardiac catheterisation lab</b><span>Bringing emergency angioplasty within 15 minutes of east Round Rock.</span></div></li>
+        <li><span class="yr">2018</span><div class="tl-body"><b>Joint Commission accreditation</b><span>Also the year our on-site CT and MRI suite opened.</span></div></li>
+        <li><span class="yr">2021</span><div class="tl-body"><b>120 beds and a new pediatric floor</b><span>Including a child-friendly emergency waiting area and play room.</span></div></li>
+        <li><span class="yr">2026</span><div class="tl-body"><b>Online booking and patient portal</b><span>Same-day appointment requests, digital results and secure messaging.</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="sec-head center">
+        <span class="eyebrow" style="justify-content:center">Leadership</span>
+        <h2>The people accountable for your care.</h2>
+      </div>
+      <div class="people">
+        <div class="person"><span class="avatar" aria-hidden="true">AR</span><b>Dr. Amanda Reyes</b><span>Chief Medical Officer</span><p style="font-size:.84rem;margin-top:8px">Cardiologist, 14 years at Cedar Ridge.</p></div>
+        <div class="person"><span class="avatar" style="background:linear-gradient(145deg,#e8792f,#b85512)" aria-hidden="true">MW</span><b>Dr. Marcus Whitfield</b><span>Chief of Surgery</span><p style="font-size:.84rem;margin-top:8px">General surgeon, 18 years in practice.</p></div>
+        <div class="person"><span class="avatar" style="background:linear-gradient(145deg,#12968c,#06403d)" aria-hidden="true">PN</span><b>Dr. Priya Natarajan</b><span>Chief of Pediatrics</span><p style="font-size:.84rem;margin-top:8px">Pediatrician, leads the child-safety programme.</p></div>
+        <div class="person"><span class="avatar" style="background:linear-gradient(145deg,#5c6f8a,#33465f)" aria-hidden="true">EV</span><b>Dr. Elena Vasquez</b><span>Chief of Obstetrics</span><p style="font-size:.84rem;margin-top:8px">Obstetrician–gynecologist, 16 years.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Inside the hospital</span>
+        <h2>Take a look around.</h2>
+      </div>
+      <div class="photo-grid">
+        <a class="photo-card wide" href="/departments">
+          <img src="/images/imaging.jpg" width="1200" height="675" alt="CT scanner in the hospital imaging suite" />
+          <figcaption>Imaging suite<span>CT, MRI and ultrasound</span></figcaption>
+        </a>
+        <a class="photo-card" href="/departments">
+          <img src="/images/maternity.jpg" width="1200" height="1200" alt="A mother and her newborn in a maternity suite" />
+          <figcaption>Maternity<span>Private suites</span></figcaption>
+        </a>
+        <a class="photo-card" href="/departments">
+          <img src="/images/emergency.jpg" width="1200" height="675" alt="Emergency department triage desk" />
+          <figcaption>Emergency<span>Open 24/7</span></figcaption>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta-band">
+        <div>
+          <h2>Come and see for yourself.</h2>
+          <p>Book a visit, or call reception and we will answer any question about our services, insurance or facilities.</p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn btn-primary" href="/appointments">Book appointment</a>
+          <a class="btn btn-ghost" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)" href="tel:<%= phone.deskHref %>">Call <%= phone.desk %></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<%- include('partials/footer') %>

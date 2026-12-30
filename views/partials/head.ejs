@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title><%= title %></title>
+<meta name="description" content="<%= description %>" />
+<meta name="theme-color" content="#0a5c57" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/css/styles.css" />
+<script src="/js/translator.js" defer></script>
+<% if (smartsuppKey) { %>
+<script src="/js/smartsupp.js" data-smartsupp-key="<%= smartsuppKey %>" defer></script>
+<% } %>
+</head>
+<body data-page="<%= active %>">
+<a class="skip" href="#main">Skip to content</a>

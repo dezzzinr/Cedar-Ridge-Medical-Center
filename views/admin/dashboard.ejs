@@ -1,0 +1,99 @@
+<%- include('../partials/admin-top', { title, active: '/admin' }) %>
+
+<div class="admin-head">
+  <div>
+    <span class="eyebrow">Overview</span>
+    <h1>Today at a glance</h1>
+    <p class="admin-lead"><%= prettyDate(today) %> · <%= counts.patients %> patient record<%= counts.patients === 1 ? '' : 's' %> on file</p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-primary" href="/admin/patients/new">Register a patient</a>
+    <a class="btn btn-ghost" href="/admin/patients">Find a record</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <span class="stat-label">Outstanding balance</span>
+    <b class="stat-value"><%= money(totals.balance) %></b>
+    <span class="stat-sub"><%= totals.overdue %> invoice<%= totals.overdue === 1 ? '' : 's' %> overdue</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Collected to date</span>
+    <b class="stat-value"><%= money(totals.paid) %></b>
+    <span class="stat-sub">of <%= money(totals.billed) %> billed</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Clinical records</span>
+    <b class="stat-value"><%= counts.conditions %> / <%= counts.reports %></b>
+    <span class="stat-sub">conditions / reports filed</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Payment claims</span>
+    <b class="stat-value"><%= counts.notices %></b>
+    <span class="stat-sub">awaiting verification</span>
+  </div>
+</div>
+
+<div class="admin-cols">
+  <section class="card">
+    <div class="card-head">
+      <h2>Recent registrations</h2>
+      <a href="/admin/patients">All patients</a>
+    </div>
+    <% if (recent.length === 0) { %>
+      <p class="admin-empty">No patients registered yet. <a href="/admin/patients/new">Register the first one</a>.</p>
+    <% } else { %>
+      <table class="admin-table">
+        <thead>
+          <tr><th>Patient</th><th>Reference</th><th>Status</th><th class="num">Balance</th></tr>
+        </thead>
+        <tbody>
+          <% recent.forEach(function (p) { var t = patientTotals(p, today); %>
+            <tr>
+              <td><a href="/admin/patients/<%= p.ref %>" translate="no"><%= p.first %> <%= p.last %></a><span class="sub"><%= prettyDate(new Date(p.createdAt).toISOString().slice(0,10)) %></span></td>
+              <td><code class="ref"><%= p.ref %></code></td>
+              <td><span class="chip <%= t.balance > 0 ? 'warm' : '' %>"><%= t.balance > 0 ? 'Balance due' : 'Settled' %></span></td>
+              <td class="num"><%= money(t.balance) %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Payment claims</h2>
+    </div>
+    <% if (noticeList.length === 0) { %>
+      <p class="admin-empty">No unverified claims. Patients who notify us of a transfer appear here.</p>
+    <% } else { %>
+      <ul class="notice-list">
+        <% noticeList.forEach(function (n) { %>
+          <li>
+            <div>
+              <a href="/admin/patients/<%= n.patientRef %>"><code class="ref"><%= n.patientRef %></code></a>
+              <span class="sub"><%= n.billNumber %> · <%= n.method %></span>
+            </div>
+            <b><%= money(n.amount) %></b>
+          </li>
+        <% }); %>
+      </ul>
+      <p class="admin-hint">Recording the payment on the invoice clears the claim automatically.</p>
+    <% } %>
+  </section>
+</div>
+
+<section class="card" style="margin-top:20px">
+  <div class="card-head"><h2>How the record system works</h2></div>
+  <ol class="admin-steps">
+    <li><b>Register</b> the patient — the system issues a reference code like <code class="ref">PT-4F7K-2M9Q</code>.</li>
+    <li><b>File</b> conditions and medical reports against that record as they come in.</li>
+    <li><b>Raise an invoice</b> for treatment; itemise services, add an adjustment if insurance applies.</li>
+    <li><b>Post payments</b> as they arrive — cash, card, transfer or insurance.</li>
+    <li><b>Share the code</b> — the patient uses <a href="/track">/track</a> to see their record and pay the bill.</li>
+  </ol>
+</section>
+
+<%- include('../partials/admin-bottom') %>

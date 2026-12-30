@@ -1,0 +1,223 @@
+<%- include('partials/head', { title, description }) %>
+<%- include('partials/header', { active, address, phone }) %>
+
+<main id="main">
+  <section class="band track-hero">
+    <div class="wrap">
+      <a class="back-link" href="/track/<%= patient.ref %>">← Back to your record</a>
+
+      <% if (sent) { %>
+        <div class="alert alert-ok" role="status">
+          <%- icon('check', 16) %>
+          <span>Thanks — we've logged your payment notice. Patient Financial Services will confirm it against the bank feed within one business day.</span>
+        </div>
+      <% } %>
+
+      <div class="record-head">
+        <div>
+          <span class="eyebrow">Bill <%= bill.number %></span>
+          <h1 translate="no"><%= patient.name %></h1>
+          <p class="record-meta">
+            <code class="ref"><%= patient.ref %></code>
+            <span class="chip status-<%= totals.status %>"><%= statusLabel(totals.status) %></span>
+            <span class="sub">Issued <%= prettyDate(bill.issuedOn) %><%= bill.dueOn ? ' · due ' + prettyDate(bill.dueOn) : '' %></span>
+          </p>
+        </div>
+        <div class="balance-box">
+          <span class="stat-label">Balance due</span>
+          <b><%= money(totals.balance) %></b>
+          <span class="sub">of <%= money(totals.total) %> total</span>
+          <a class="balance-pdf" href="/pay/<%= patient.ref %>/<%= bill.number %>/pdf" target="_blank" rel="noopener">Download PDF</a>
+        </div>
+      </div>
+
+      <div class="cols-11-9 pay-cols">
+        <section class="card">
+          <div class="card-head">
+            <h2>What you're being billed for</h2>
+            <a class="panel-link" href="/pay/<%= patient.ref %>/<%= bill.number %>/pdf" target="_blank" rel="noopener">Branded PDF</a>
+          </div>
+          <table class="admin-table compact">
+            <thead><tr><th>Service</th><th class="num">Qty</th><th class="num">Amount</th></tr></thead>
+            <tbody>
+              <% bill.items.forEach(function (it) { %>
+                <tr>
+                  <td><%= it.desc %><% if (it.code) { %> <code class="ref"><%= it.code %></code><% } %></td>
+                  <td class="num"><%= it.qty %></td>
+                  <td class="num"><%= money(it.qty * it.unitPrice) %></td>
+                </tr>
+              <% }); %>
+              <% (bill.adjustments || []).forEach(function (a) { %>
+                <tr class="adj"><td colspan="2"><%= a.desc %></td><td class="num">−<%= money(a.amount) %></td></tr>
+              <% }); %>
+            </tbody>
+            <tfoot>
+              <tr><td colspan="2" class="num">Subtotal</td><td class="num"><%= money(totals.subtotal) %></td></tr>
+              <% if (totals.adjustments) { %><tr><td colspan="2" class="num">Adjustments</td><td class="num">−<%= money(totals.adjustments) %></td></tr><% } %>
+              <tr class="total"><td colspan="2" class="num">Total</td><td class="num"><%= money(totals.total) %></td></tr>
+              <tr><td colspan="2" class="num">Paid so far</td><td class="num"><%= money(totals.paid) %></td></tr>
+              <tr class="total"><td colspan="2" class="num">Balance due</td><td class="num"><%= money(totals.balance) %></td></tr>
+            </tfoot>
+          </table>
+
+          <% if ((bill.payments || []).length) { %>
+            <div class="sheet-block">
+              <span class="dt">Payments received</span>
+              <ul class="payment-list">
+                <% bill.payments.forEach(function (p) { %>
+                  <li><b><%= money(p.amount) %></b> <span class="sub"><%= p.method %> · <%= prettyDate(p.paidOn) %><%= p.reference ? ' · ' + p.reference : '' %></span></li>
+                <% }); %>
+              </ul>
+            </div>
+          <% } %>
+
+          <% if (bill.notes) { %><p class="admin-note"><%= bill.notes %></p><% } %>
+        </section>
+
+        <div class="pay-side">
+          <% if (totals.balance > 0) { %>
+            <section class="card bank-card">
+              <div class="card-head"><h2>Pay by bank transfer</h2></div>
+              <p class="bank-lead">Copy these into your bank's app or online banking. Send exactly <b><%= money(totals.balance) %></b>.</p>
+              <% if (payment.isCustom) { %>
+                <p class="bank-note"><%- icon('alert', 14) %> Payment details for this account were set by Patient Financial Services — use the ones below, not any details from an earlier bill.</p>
+              <% } %>
+
+              <dl class="bank-details">
+                <div>
+                  <dt>Account name</dt>
+                  <dd><span id="bank-name"><%= payment.bank.accountName %></span>
+                    <button class="copy-btn" type="button" data-copy="<%= payment.bank.accountName %>" data-copied="Copied">Copy</button></dd>
+                </div>
+                <div>
+                  <dt>Bank</dt>
+                  <dd><span><%= payment.bank.bankName %></span></dd>
+                </div>
+                <div>
+                  <dt>Account number</dt>
+                  <dd><code id="bank-account"><%= payment.bank.accountNumber %></code>
+                    <button class="copy-btn" type="button" data-copy="<%= payment.bank.accountNumber %>" data-copied="Copied">Copy</button></dd>
+                </div>
+                <div>
+                  <dt>Routing number (ABA)</dt>
+                  <dd><code id="bank-routing"><%= payment.bank.routingNumber %></code>
+                    <button class="copy-btn" type="button" data-copy="<%= payment.bank.routingNumber %>" data-copied="Copied">Copy</button></dd>
+                </div>
+                <div>
+                  <dt>Account type</dt>
+                  <dd><span><%= payment.bank.accountType %></span></dd>
+                </div>
+                <div>
+                  <dt>Amount</dt>
+                  <dd><code><%= money(totals.balance) %></code>
+                    <button class="copy-btn" type="button" data-copy="<%= (totals.balance / 100).toFixed(2) %>" data-copied="Copied">Copy</button></dd>
+                </div>
+              </dl>
+
+              <div class="pay-ref">
+                <span class="dt">Payment reference — required</span>
+                <code id="pay-ref"><%= transferRef %></code>
+                <button class="btn btn-ghost btn-sm" type="button" data-copy="<%= transferRef %>" data-copied="Reference copied">Copy reference</button>
+                <p class="sub">Without this reference we can't match your transfer to this bill.</p>
+              </div>
+
+              <% if (payment.note) { %>
+                <p class="bank-note"><%- icon('alert', 14) %> <%= payment.note %></p>
+              <% } %>
+
+              <% if (payment.bank.isDemo) { %>
+                <div class="alert alert-info" role="note">
+                  <%- icon('alert', 16) %>
+                  <span><b>Demo account.</b> These are placeholder numbers for the demo — replace them with the hospital's real bank details before taking live payments.</span>
+                </div>
+              <% } %>
+            </section>
+
+            <section class="card">
+              <div class="card-head"><h2>Other ways to pay</h2></div>
+              <ul class="method-list">
+                <% METHODS.filter(function (m) { return m.id !== 'transfer'; }).forEach(function (m) { %>
+                  <li>
+                    <b><%= m.title %></b>
+                    <p><%= m.blurb %></p>
+                    <span class="sub"><%= m.eta %></span>
+                  </li>
+                <% }); %>
+              </ul>
+              <div class="mail-box">
+                <span class="dt">Post a check to</span>
+                <p>
+                  <b><%= payment.address.name %></b>
+                  <% payment.address.lines.forEach(function (line) { %><br /><%= line %><% }); %>
+                </p>
+                <button class="btn btn-ghost btn-sm" type="button"
+                        data-copy="<%= payment.address.name %>, <%= payment.address.lines.join(', ') %>"
+                        data-copied="Address copied">Copy address</button>
+              </div>
+            </section>
+
+            <section class="card" id="notice">
+              <div class="card-head"><h2>Already paid?</h2></div>
+              <p class="bank-lead">Tell us and we'll match it to your bill. You don't need to do this if you paid at the desk.</p>
+              <form method="post" action="/pay/<%= patient.ref %>/<%= bill.number %>/notice" class="admin-form tight">
+                <div class="grid2">
+                  <div class="field">
+                    <label for="n-amount">Amount sent</label>
+                    <input id="n-amount" name="amount" value="<%= (totals.balance / 100).toFixed(2) %>" inputmode="decimal" />
+                  </div>
+                  <div class="field">
+                    <label for="n-method">Method</label>
+                    <select id="n-method" name="method">
+                      <option>Bank transfer</option>
+                      <option>Card by phone</option>
+                      <option>Check by mail</option>
+                      <option>Cash at the desk</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid2">
+                  <div class="field">
+                    <label for="n-name">Name on payment</label>
+                    <input id="n-name" name="payerName" value="<%= patient.name %>" />
+                  </div>
+                  <div class="field">
+                    <label for="n-phone">Phone <span class="hint">(so we can confirm)</span></label>
+                    <input id="n-phone" name="payerPhone" placeholder="(512) 555-0142" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="n-note">Note <span class="hint">(bank, date, confirmation number)</span></label>
+                  <textarea id="n-note" name="note"></textarea>
+                </div>
+                <button class="btn btn-primary" type="submit">Send payment notice</button>
+              </form>
+            </section>
+          <% } else { %>
+            <section class="card paid-card">
+              <span class="paid-mark" aria-hidden="true"><%- icon('check', 22) %></span>
+              <h2>This bill is paid in full</h2>
+              <p>Thank you — nothing further to pay on <%= bill.number %>. You can print this page as a receipt.</p>
+              <button class="btn btn-ghost" type="button" data-print="1">Print receipt</button>
+            </section>
+          <% } %>
+
+          <section class="card pay-help">
+            <span class="dt">Questions about this bill?</span>
+            <p>Patient Financial Services: <a href="tel:<%= phone.deskHref %>"><%= phone.desk %></a><br />
+              Monday–Friday, 8 a.m. – 6 p.m. Central.</p>
+            <p class="sub">Struggling to pay? Ask about payment plans and financial assistance — see <a href="/insurance">Billing &amp; insurance</a>.</p>
+          </section>
+        </div>
+      </div>
+
+      <p class="track-privacy">
+        <%- icon('shield', 15) %>
+        We never ask for card numbers, passwords or one-time codes by email or text. If someone does, call us on
+        <a href="tel:<%= phone.deskHref %>"><%= phone.desk %></a>.
+      </p>
+    </div>
+  </section>
+</main>
+
+<script src="/js/copy.js" defer></script>
+<%- include('partials/footer') %>

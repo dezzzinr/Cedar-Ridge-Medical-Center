@@ -1,0 +1,99 @@
+<%- include('partials/head', { title, description }) %>
+<%- include('partials/header', { active, address, phone }) %>
+
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <div class="crumb">Home / Patient info</div>
+      <h1>Your first visit</h1>
+      <p>Everything you need before you arrive — what to bring, where to park, who you will meet and how visiting works.</p>
+    </div>
+  </div>
+
+  <section class="band">
+    <div class="wrap cols-11-9">
+      <div>
+        <span class="eyebrow">Before you arrive</span>
+        <h2>Five steps from the car park to the consulting room.</h2>
+        <ol class="steps" style="margin-top:26px">
+          <li><div><b>Book or walk in</b><span>Book online for a specific physician, or walk in to primary care any weekday between 8 a.m. and 8 p.m.</span></div></li>
+          <li><div><b>Check in at the front desk</b><span>Arrive 15 minutes early with a photo ID and your insurance card. We will give you a patient wristband.</span></div></li>
+          <li><div><b>Meet your care team</b><span>A nurse takes your vitals and history, then your physician reviews everything with you.</span></div></li>
+          <li><div><b>Tests, if you need them</b><span>Laboratory and imaging are on the ground floor — most results are ready within four hours.</span></div></li>
+          <li><div><b>Plan and prescriptions</b><span>You leave with a written plan, any prescriptions, and a follow-up date. The pharmacy is open 24 hours.</span></div></li>
+        </ol>
+        <div style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn btn-primary" href="/appointments">Book an appointment</a>
+          <a class="btn btn-ghost" href="/insurance">Check insurance &amp; costs</a>
+        </div>
+      </div>
+      <div>
+        <img src="/images/exterior.jpg" width="1400" height="788" alt="Exterior of Cedar Ridge Medical Center at golden hour" style="border-radius:22px;box-shadow:var(--shadow-md)" />
+        <div class="card" style="margin-top:18px">
+          <h3>What to bring</h3>
+          <ul class="checks" style="margin:14px 0 0">
+            <li><span class="tick" aria-hidden="true"><%- icon('check', 13) %></span><span><b>Photo ID</b><span>Driver's licence, state ID or passport.</span></span></li>
+            <li><span class="tick" aria-hidden="true"><%- icon('check', 13) %></span><span><b>Insurance card</b><span>Medicare, Medicaid or commercial plan card.</span></span></li>
+            <li><span class="tick" aria-hidden="true"><%- icon('check', 13) %></span><span><b>Medication list</b><span>Or bring the bottles — including supplements.</span></span></li>
+            <li><span class="tick" aria-hidden="true"><%- icon('check', 13) %></span><span><b>Previous results</b><span>Scans, lab work or a referral letter, if you have them.</span></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="visiting">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Visiting &amp; hours</span>
+        <h2>When you can visit, and where to park.</h2>
+      </div>
+      <div class="cols">
+        <div class="card">
+          <h3>Opening hours</h3>
+          <table class="hours-table">
+            <thead><tr><th scope="col">Service</th><th scope="col">Hours</th></tr></thead>
+            <tbody>
+              <tr><td>Emergency department</td><td>24 hours, every day</td></tr>
+              <tr><td>Outpatient clinics</td><td>Mon–Sat, 8 AM – 8 PM</td></tr>
+              <tr><td>Laboratory</td><td>Mon–Sun, 7 AM – 9 PM</td></tr>
+              <tr><td>Imaging &amp; radiology</td><td>Mon–Sat, 7 AM – 7 PM</td></tr>
+              <tr><td>Pharmacy</td><td>24 hours</td></tr>
+              <tr><td>Inpatient visiting</td><td>Daily, 10 AM – 8 PM</td></tr>
+            </tbody>
+          </table>
+          <p class="price-note" style="margin-top:14px">Maternity and pediatric wards allow one support person overnight. Critical-care visiting is arranged with the nurse in charge.</p>
+        </div>
+        <div>
+          <img src="/images/pharmacy.jpg" width="1000" height="1000" alt="Pharmacist handing a prescription to a patient at the hospital pharmacy counter" style="border-radius:18px;box-shadow:var(--shadow-sm)" />
+          <div class="card" style="margin-top:18px">
+            <h3>Parking &amp; access</h3>
+            <ul class="info-list">
+              <li><%- icon('car', 16) %><span>Free patient parking in the east lot, with accessible spaces beside the main entrance.</span></li>
+              <li><%- icon('pin', 16) %><span>Drop-off canopy at the front door; wheelchairs are available at reception.</span></li>
+              <li><%- icon('clock', 16) %><span>CapMetro Route 152 stops at the main entrance every 20 minutes.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Practical questions</span>
+        <h2>Good to know</h2>
+      </div>
+      <div class="plan-grid">
+        <div class="plan"><b>Interpreter services</b><p>Free interpretation in Spanish and 40+ languages, in person or by phone. Ask at check-in.</p></div>
+        <div class="plan"><b>Medical records</b><p>Request a copy of your records through the contact form; we respond within five business days.</p></div>
+        <div class="plan"><b>Accessibility</b><p>Step-free access, accessible restrooms on every floor, and hearing-loop equipped consulting rooms.</p></div>
+        <div class="plan"><b>Children</b><p>Children's play area on the ground floor. Please do not bring children to imaging appointments.</p></div>
+        <div class="plan"><b>Wi-Fi</b><p>Free patient Wi-Fi (<em>CedarRidge-Guest</em>) throughout the building.</p></div>
+        <div class="plan"><b>Feedback</b><p>Compliments and concerns go to the patient-experience office — use the contact form or ask reception.</p></div>
+      </div>
+    </div>
+  </section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,46 @@
+<%- include('partials/head', { title, description }) %>
+<%- include('partials/header', { active, address, phone }) %>
+
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <div class="crumb">Home / Departments</div>
+      <h1>Clinical departments</h1>
+      <p>Eighteen specialty services under one roof. If you are not sure which department you need, book a primary care visit and we will direct you.</p>
+    </div>
+  </div>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Specialty services</span>
+        <h2>Where to start.</h2>
+      </div>
+      <div class="grid g-dept">
+        <% departments.forEach(function (d) { %>
+          <article class="card dept-card">
+            <div class="di" aria-hidden="true"><%- icon(d.icon, 24) %></div>
+            <h3><%= d.name %></h3>
+            <p><%= d.blurb %></p>
+            <div class="dept-meta">
+              <% d.chips.forEach(function (c) { %><span class="chip"><%= c %></span><% }); %>
+              <% if (d.tag) { %><span class="chip warm"><%= d.tag %></span><% } %>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Not sure where to start?</span>
+        <h2>Primary care clinic, six days a week.</h2>
+        <p>Our family physicians see walk-ins from 8:00 a.m. to 8:00 p.m., Monday through Saturday. They will refer you to the right specialist if needed.</p>
+      </div>
+      <a class="btn btn-primary" href="/appointments?dept=internal">Book a primary care visit</a>
+    </div>
+  </section>
+
+<%- include('partials/footer') %>

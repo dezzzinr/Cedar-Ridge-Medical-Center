@@ -1,0 +1,106 @@
+<div class="topbar">
+  <div class="wrap">
+    <div class="tb-left">
+      <span><span class="dot"></span>Open 24 hours · Emergency Department</span>
+      <span><%= address.line1 %>, Round Rock, TX</span>
+    </div>
+    <div style="display:flex;gap:16px">
+      <a href="tel:<%= phone.erHref %>"><%= phone.er %></a>
+      <a href="/contact">Patient info</a>
+    </div>
+  </div>
+</div>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Cedar Ridge Medical Center home">
+      <span class="logo-mark" aria-hidden="true"><%- icon('crossWhite', 24) %></span>
+      <span>
+        <span class="brand-name">Cedar Ridge</span>
+        <span class="brand-sub">Medical Center · Round Rock, TX</span>
+      </span>
+    </a>
+    <nav class="main" id="mainnav" aria-label="Main navigation">
+      <a href="/"<%- active === '/' ? ' aria-current=\"page\"' : '' %>>Home</a>
+      <a href="/departments"<%- active === '/departments' ? ' aria-current=\"page\"' : '' %>>Departments</a>
+      <a href="/doctors"<%- active === '/doctors' ? ' aria-current=\"page\"' : '' %>>Find a doctor</a>
+      <a href="/appointments"<%- active === '/appointments' ? ' aria-current=\"page\"' : '' %>>Appointments</a>
+      <a href="/contact"<%- active === '/contact' ? ' aria-current=\"page\"' : '' %>>Contact</a>
+    </nav>
+    <div class="header-actions">
+      <%- include('translator-control') %>
+      <a class="tel-pill" href="tel:<%= phone.erHref %>"><%- icon('phone', 15) %> Emergency</a>
+      <a class="btn btn-primary btn-sm" href="/appointments">Book appointment</a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="navPanel" aria-label="Open menu">
+        <%- icon('menu', 20) %>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="subnav">
+  <div class="wrap" aria-label="Patient information sections">
+    <a href="/patient-info"<%- active === '/patient-info' ? ' aria-current=\"page\"' : '' %>>Patient info</a>
+    <a href="/insurance"<%- active === '/insurance' ? ' aria-current=\"page\"' : '' %>>Billing &amp; insurance</a>
+    <a href="/track"<%- active === '/track' ? ' aria-current=\"page\"' : '' %>>Track &amp; pay a bill</a>
+    <a href="/stories"<%- active === '/stories' ? ' aria-current=\"page\"' : '' %>>Patient stories</a>
+    <a href="/about"<%- active === '/about' ? ' aria-current=\"page\"' : '' %>>About us</a>
+    <span class="sep" aria-hidden="true"></span>
+    <a href="/contact">Directions &amp; hours</a>
+  </div>
+</div>
+
+<div class="nav-scrim" data-nav-close hidden></div>
+
+<aside class="nav-panel" id="navPanel" aria-label="Site menu" aria-hidden="true">
+  <div class="nav-panel-head">
+    <a class="brand" href="/" aria-label="Cedar Ridge Medical Center home">
+      <span class="logo-mark" aria-hidden="true"><%- icon('cross', 22) %></span>
+      <span>
+        <span class="brand-name">Cedar Ridge</span>
+        <span class="brand-sub">Medical Center · Round Rock</span>
+      </span>
+    </a>
+    <button class="nav-close" type="button" data-nav-close aria-label="Close menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <div class="nav-panel-body">
+    <div class="nav-panel-lead">
+      <span class="nav-group-label">Cedar Ridge Medical Center</span>
+      <p>Care, billing and patient records — everything in one place.</p>
+    </div>
+
+    <div class="nav-group">
+      <span class="nav-group-label">Care</span>
+      <ul class="nav-links">
+        <li><a href="/"<%- active === '/' ? ' aria-current=\"page\"' : '' %>>Home</a></li>
+        <li><a href="/departments"<%- active === '/departments' ? ' aria-current=\"page\"' : '' %>>Departments</a></li>
+        <li><a href="/doctors"<%- active === '/doctors' ? ' aria-current=\"page\"' : '' %>>Find a doctor</a></li>
+        <li><a href="/appointments"<%- active === '/appointments' ? ' aria-current=\"page\"' : '' %>>Appointments</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-group">
+      <span class="nav-group-label">Patients &amp; billing</span>
+      <ul class="nav-links secondary">
+        <li><a href="/patient-info"<%- active === '/patient-info' ? ' aria-current=\"page\"' : '' %>>Patient info</a></li>
+        <li><a href="/insurance"<%- active === '/insurance' ? ' aria-current=\"page\"' : '' %>>Billing &amp; insurance</a></li>
+        <li><a href="/track"<%- active === '/track' ? ' aria-current=\"page\"' : '' %>>Track &amp; pay a bill</a></li>
+        <li><a href="/stories"<%- active === '/stories' ? ' aria-current=\"page\"' : '' %>>Patient stories</a></li>
+        <li><a href="/about"<%- active === '/about' ? ' aria-current=\"page\"' : '' %>>About us</a></li>
+        <li><a href="/contact">Directions &amp; hours</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="nav-panel-foot">
+    <a class="btn btn-primary" href="/appointments">Book an appointment</a>
+    <a class="btn btn-ghost" href="tel:<%= phone.erHref %>">Emergency · <%= phone.er %></a>
+    <div class="nav-foot-line">
+      <span>Open 24 hours · Emergency Department</span>
+      <a href="/contact"><%= address.line1 %></a>
+    </div>
+  </div>
+</aside>

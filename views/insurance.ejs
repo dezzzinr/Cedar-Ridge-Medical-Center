@@ -1,0 +1,81 @@
+<%- include('partials/head', { title, description }) %>
+<%- include('partials/header', { active, address, phone }) %>
+
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <div class="crumb">Home / Billing &amp; insurance</div>
+      <h1>Billing &amp; insurance</h1>
+      <p>No surprise bills. You get a written estimate before any planned procedure, and we bill your insurer directly whenever we can.</p>
+    </div>
+  </div>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Accepted plans</span>
+        <h2>Medicare, Medicaid and most major insurers.</h2>
+        <p>Coverage varies by plan and network. Call reception before booking if you want us to check your benefits — it takes about five minutes.</p>
+      </div>
+      <div class="plan-grid">
+        <div class="plan"><b>Medicare</b><p>Original Medicare and most Medicare Advantage plans. We verify benefits at check-in.</p></div>
+        <div class="plan"><b>Medicaid</b><p>Texas Medicaid and most managed-care plans, including CHIP for children.</p></div>
+        <div class="plan"><b>Commercial insurers</b><p>Blue Cross Blue Shield, Aetna, UnitedHealthcare, Cigna, Humana and others.</p></div>
+        <div class="plan"><b>Self-pay</b><p>Transparent flat pricing, with a 20% prompt-pay discount when you settle on the day.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt">
+    <div class="wrap cols">
+      <div>
+        <span class="eyebrow">Typical costs</span>
+        <h2>What a visit costs.</h2>
+        <p>These are standard self-pay prices. Most insured patients pay a copay instead — your plan sets the amount.</p>
+        <table class="cost-table" style="margin-top:20px">
+          <thead><tr><th scope="col">Service</th><th scope="col">Self-pay</th></tr></thead>
+          <tbody>
+            <tr><td>Primary care visit</td><td>$135</td></tr>
+            <tr><td>Specialist consultation</td><td>$150 – $210</td></tr>
+            <tr><td>Emergency visit (level 3)</td><td>$650</td></tr>
+            <tr><td>X-ray, single view</td><td>$95</td></tr>
+            <tr><td>Ultrasound</td><td>$280</td></tr>
+            <tr><td>Complete blood count</td><td>$45</td></tr>
+          </tbody>
+        </table>
+        <p class="price-note" style="margin-top:12px">Prices shown are illustrative for this demo, not a quote. Ask for a written estimate for any planned procedure.</p>
+      </div>
+      <div>
+        <span class="eyebrow">How billing works</span>
+        <h2>Three steps, no guesswork.</h2>
+        <ol class="steps" style="margin-top:22px">
+          <li><div><b>We check your coverage</b><span>Give us your card at check-in and we confirm what your plan covers before treatment.</span></div></li>
+          <li><div><b>You get an estimate</b><span>For anything planned, you receive a written estimate including your expected copay.</span></div></li>
+          <li><div><b>We bill your insurer</b><span>You receive a plain-language statement only if a balance remains. Pay online, by card at the desk, or by mail.</span></div></li>
+        </ol>
+        <div class="card aside-card" style="margin-top:24px">
+          <h3>Need help paying?</h3>
+          <p style="font-size:.9rem;margin-bottom:12px">Our financial counselors can set up interest-free payment plans and screen you for charity-care assistance. No one is turned away for inability to pay.</p>
+          <a class="btn btn-ghost btn-sm" href="/contact">Contact a counselor</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Documents</span>
+        <h2>Forms you may need</h2>
+      </div>
+      <div class="plan-grid">
+        <div class="plan"><b>Insurance verification</b><p>Send us a photo of your card before your visit so check-in is quick.</p></div>
+        <div class="plan"><b>Records release</b><p>Authorise us to share records with another provider.</p></div>
+        <div class="plan"><b>Payment plan request</b><p>Set up fixed monthly payments on an existing balance.</p></div>
+        <div class="plan"><b>Financial assistance</b><p>Confidential application for reduced-cost care.</p></div>
+      </div>
+      <p style="margin-top:20px;font-size:.9rem">Request any of these through the <a href="/contact">contact form</a> or ask at reception — we will email or post them to you.</p>
+    </div>
+  </section>
+
+<%- include('partials/footer') %>

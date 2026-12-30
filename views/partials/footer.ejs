@@ -1,0 +1,62 @@
+</main>
+
+<footer class="site footer-modern">
+  <div class="wrap">
+    <div class="footer-main">
+      <div class="footer-brand-block">
+        <a class="footer-brand" href="/" aria-label="Cedar Ridge Medical Center home">
+          <span class="logo-mark" aria-hidden="true"><%- icon('crossWhite', 22) %></span>
+          <span><b>Cedar Ridge</b><small>Medical Center · Round Rock, TX</small></span>
+        </a>
+        <p>Good care starts with feeling heard. Our teams are here for you and your family at every step.</p>
+        <a class="footer-brand-link" href="/about">Get to know Cedar Ridge <%- icon('arrowUpRight', 15) %></a>
+      </div>
+
+      <nav class="footer-nav-group" aria-label="Care services">
+        <h2>Care</h2>
+        <a href="/departments">Departments</a>
+        <a href="/doctors">Find a doctor</a>
+        <a href="/appointments">Appointments</a>
+        <a href="/stories">Patient stories</a>
+      </nav>
+
+      <nav class="footer-nav-group" aria-label="Patient resources">
+        <h2>Patient resources</h2>
+        <a href="/patient-info">Plan your visit</a>
+        <a href="/insurance">Billing &amp; insurance</a>
+        <a href="/track">Track and pay a bill</a>
+        <a href="/contact">Contact and directions</a>
+      </nav>
+
+      <div class="footer-contact">
+        <h2>Visit or call</h2>
+        <a class="footer-contact-line" href="/contact">
+          <span aria-hidden="true"><%- icon('pin', 17) %></span>
+          <span><b><%= address.line1 %></b><small><%= address.line2 %></small></span>
+        </a>
+        <a class="footer-contact-line" href="tel:<%= phone.deskHref %>">
+          <span aria-hidden="true"><%- icon('phone', 16) %></span>
+          <span><b><%= phone.desk %></b><small>Main switchboard</small></span>
+        </a>
+        <div class="footer-hours"><span><%- icon('clock', 16) %> Emergency department</span><b>Open 24 hours</b></div>
+      </div>
+    </div>
+
+    <div class="footer-emergency">
+      <span class="footer-emergency-icon" aria-hidden="true"><%- icon('pulse', 19) %></span>
+      <span><b>Need emergency care?</b><small>Our emergency department is open around the clock.</small></span>
+      <a href="tel:<%= phone.erHref %>">Call <%= phone.er %> <%- icon('arrowUpRight', 15) %></a>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© <%= year %> Cedar Ridge Medical Center</span>
+      <span class="footer-demo-note">Demo project. Medical details and contact numbers are placeholders.</span>
+      <a href="/patient-info">Patient information</a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

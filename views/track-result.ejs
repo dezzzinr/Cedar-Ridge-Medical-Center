@@ -1,0 +1,237 @@
+<%- include('partials/head', { title, description }) %>
+<%- include('partials/header', { active, address, phone }) %>
+
+<main id="main" class="viewer">
+  <div class="wrap">
+
+    <div class="viewer-topbar">
+      <a class="back-link" href="/track"><span aria-hidden="true">←</span> Look up another reference</a>
+      <a class="viewer-signout" href="/">Return to Cedar Ridge <span aria-hidden="true">↗</span></a>
+    </div>
+
+    <!-- ---------- profile ---------- -->
+    <section class="profile patient-profile-card">
+      <div class="patient-card-cover">
+        <span><%- icon('hospital', 16) %> Cedar Ridge · Patient portal</span>
+        <span class="patient-card-cover-mark" aria-hidden="true"><%- icon('heart', 20) %></span>
+      </div>
+      <div class="patient-card-main">
+        <div class="profile-id">
+          <% if (patient.photo) { %>
+            <img class="avatar" src="<%= patient.photo %>" width="88" height="88" alt="" />
+          <% } else { %>
+            <span class="avatar avatar-initials" aria-hidden="true"><%= patient.initials %></span>
+          <% } %>
+          <div class="profile-text">
+            <div class="profile-eyebrow">
+              <span class="pill pill-<%= patient.status === 'discharged' ? 'muted' : 'live' %>">
+                <span class="pill-dot" aria-hidden="true"></span><%= patient.status === 'discharged' ? 'Discharged' : 'Active patient' %>
+              </span>
+              <span class="profile-since">Patient record</span>
+            </div>
+            <h1 translate="no"><%= patient.name %></h1>
+            <div class="profile-meta">
+              <button class="ref-chip" type="button" data-copy="<%= patient.ref %>" data-copied="Copied">
+                <span class="ref-chip-label">Patient ID</span>
+                <code><%= patient.ref %></code>
+                <span class="ref-chip-action">Copy</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-actions">
+          <a class="btn btn-primary" href="<%= bills.find(function (b) { return b.totals.balance > 0; }) ? '/pay/' + patient.ref + '/' + bills.find(function (b) { return b.totals.balance > 0; }).number : '#bills' %>">
+            <%= totals.balance > 0 ? 'Pay ' + money(totals.balance) : 'View receipts' %>
+          </a>
+          <a class="btn btn-ghost" href="/track/<%= patient.ref %>/statement.pdf" target="_blank" rel="noopener">
+            <%- icon('clipboard', 15) %> Statement PDF
+          </a>
+        </div>
+      </div>
+      <div class="patient-card-facts" aria-label="Patient details">
+        <div><span>Registered</span><b><%= prettyDate(new Date(raw.createdAt).toISOString().slice(0,10)) %></b></div>
+        <div><span>Date of birth</span><b><%= patient.dobYear %></b></div>
+        <div><span>Location</span><b><%- icon('pin', 14) %><span translate="no"><%= patient.city %></span></b></div>
+      </div>
+    </section>
+
+    <div class="viewer-context">
+      <div><span class="viewer-context-label">Your care dashboard</span><h2>Account overview</h2></div>
+      <p>Review your billing, reports and visit details in one place.</p>
+    </div>
+
+    <!-- ---------- summary ---------- -->
+    <section class="stat-strip">
+      <div class="stat-tile">
+        <span class="tile-label"><span class="tile-icon" aria-hidden="true"><%- icon('fileText', 15) %></span>Billed to date</span>
+        <b class="tile-value"><%= money(totals.billed) %></b>
+        <span class="tile-sub"><%= bills.length %> invoice<%= bills.length === 1 ? '' : 's' %></span>
+      </div>
+      <div class="stat-tile">
+        <span class="tile-label"><span class="tile-icon" aria-hidden="true"><%- icon('check', 15) %></span>Paid</span>
+        <b class="tile-value"><%= money(totals.paid) %></b>
+        <span class="tile-sub"><%= totals.openBills %> open</span>
+      </div>
+      <div class="stat-tile accent">
+        <span class="tile-label"><span class="tile-icon" aria-hidden="true"><%- icon('alert', 15) %></span>Balance due</span>
+        <b class="tile-value"><%= money(totals.balance) %></b>
+        <span class="tile-sub"><%= totals.overdue %> overdue</span>
+      </div>
+      <div class="stat-tile">
+        <span class="tile-label"><span class="tile-icon" aria-hidden="true"><%- icon('clipboard', 15) %></span>Records</span>
+        <b class="tile-value"><%= reports.length %></b>
+        <span class="tile-sub"><%= conditions.length %> condition<%= conditions.length === 1 ? '' : 's' %></span>
+      </div>
+    </section>
+
+    <!-- ---------- tabs ---------- -->
+    <nav class="viewer-tabs" aria-label="Record sections">
+      <a href="#bills" data-active="true"><%- icon('clipboard', 16) %>Bills <span class="tab-count"><%= bills.length %></span></a>
+      <a href="#reports"><%- icon('fileText', 16) %>Medical reports <span class="tab-count"><%= reports.length %></span></a>
+      <a href="#conditions"><%- icon('heart', 16) %>Conditions <span class="tab-count"><%= conditions.length %></span></a>
+      <a href="#visit"><%- icon('pin', 16) %>Visit info</a>
+    </nav>
+
+    <!-- ---------- bills ---------- -->
+    <section class="panel" id="bills">
+      <header class="panel-head">
+        <div>
+          <h2><span class="panel-title-icon" aria-hidden="true"><%- icon('clipboard', 17) %></span>Bills &amp; payments</h2>
+          <p class="panel-sub">Every invoice on your account, with a branded PDF for each.</p>
+        </div>
+        <a class="panel-link" href="/track/<%= patient.ref %>/statement.pdf" target="_blank" rel="noopener">Download statement</a>
+      </header>
+
+      <% if (bills.length === 0) { %>
+        <p class="empty-state">No invoices on file yet. Charges appear here once your visit is billed.</p>
+      <% } else { %>
+        <div class="bill-rows">
+          <% bills.forEach(function (b) { var t = b.totals; %>
+            <article class="bill-row">
+              <div class="bill-row-main">
+                <div class="bill-row-id">
+                  <span class="doc-icon" aria-hidden="true"><%- icon('clipboard', 16) %></span>
+                  <div>
+                    <b translate="no"><%= b.number %></b>
+                    <span class="sub">Issued <%= prettyDate(b.issuedOn) %><%= b.dueOn ? ' · due ' + prettyDate(b.dueOn) : '' %></span>
+                  </div>
+                </div>
+
+                <ul class="bill-row-lines">
+                  <% b.items.slice(0, 3).forEach(function (it) { %>
+                    <li><span><%= it.desc %><%= it.qty > 1 ? ' × ' + it.qty : '' %></span><span><%= money(it.qty * it.unitPrice) %></span></li>
+                  <% }); %>
+                  <% if (b.items.length > 3) { %><li class="more">+ <%= b.items.length - 3 %> more charge<%= b.items.length - 3 === 1 ? '' : 's' %></li><% } %>
+                </ul>
+              </div>
+
+              <div class="bill-row-side">
+                <span class="pill pill-<%= t.status === 'paid' ? 'ok' : (t.status === 'overdue' ? 'due' : 'warn') %>"><%= statusLabel(t.status) %></span>
+                <div class="bill-row-amount">
+                  <span class="sub">Balance</span>
+                  <b><%= money(t.balance) %></b>
+                  <span class="sub">of <%= money(t.total) %></span>
+                </div>
+                <div class="bill-row-actions">
+                  <a class="btn btn-ghost btn-sm" href="/pay/<%= patient.ref %>/<%= b.number %>/pdf" target="_blank" rel="noopener">PDF</a>
+                  <a class="btn btn-primary btn-sm" href="/pay/<%= patient.ref %>/<%= b.number %>"><%= t.balance > 0 ? 'View & pay' : 'Receipt' %></a>
+                </div>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      <% } %>
+    </section>
+
+    <!-- ---------- reports ---------- -->
+    <section class="panel" id="reports">
+      <header class="panel-head">
+        <div>
+          <h2><span class="panel-title-icon" aria-hidden="true"><%- icon('fileText', 17) %></span>Medical reports</h2>
+          <p class="panel-sub">Results and notes from your treating clinicians, downloadable as PDF.</p>
+        </div>
+      </header>
+
+      <% if (reports.length === 0) { %>
+        <p class="empty-state">No reports filed yet. They appear here as soon as a clinician signs them off.</p>
+      <% } else { %>
+        <div class="report-rows">
+          <% reports.forEach(function (r) { %>
+            <article class="report-row">
+              <span class="report-type" data-type="<%= r.type %>" aria-hidden="true"><%- icon(r.type === 'Imaging' ? 'flask' : (r.type === 'Cardiology' ? 'pulse' : 'clipboard'), 17) %></span>
+              <div class="report-body">
+                <div class="report-title">
+                  <b><%= r.title %></b>
+                  <span class="pill pill-<%= r.status === 'final' ? 'ok' : 'warn' %>"><%= statusLabel(r.status) %></span>
+                </div>
+                <p class="report-meta"><%= r.type %> · <%= prettyDate(r.performedOn) %><% if (r.doctor) { %> · <span translate="no"><%= r.doctor %></span><% } %></p>
+                <% if (r.summary) { %><p class="report-summary"><%= r.summary %></p><% } %>
+              </div>
+              <a class="btn btn-ghost btn-sm report-action" href="/track/<%= patient.ref %>/reports/<%= r.id %>/pdf" target="_blank" rel="noopener">
+                Download PDF
+              </a>
+            </article>
+          <% }); %>
+        </div>
+      <% } %>
+    </section>
+
+    <!-- ---------- conditions ---------- -->
+    <section class="panel" id="conditions">
+      <header class="panel-head">
+        <div>
+          <h2><span class="panel-title-icon" aria-hidden="true"><%- icon('heart', 17) %></span>Conditions on file</h2>
+          <p class="panel-sub">What your care team is currently treating and monitoring.</p>
+        </div>
+      </header>
+
+      <% if (conditions.length === 0) { %>
+        <p class="empty-state">No conditions recorded.</p>
+      <% } else { %>
+        <ul class="condition-rows">
+          <% conditions.forEach(function (c) { %>
+            <li>
+              <div class="condition-main">
+                <b><%= c.name %></b>
+                <span class="pill pill-<%= c.status === 'resolved' ? 'ok' : (c.status === 'monitoring' ? 'warn' : 'due') %>"><%= statusLabel(c.status) %></span>
+              </div>
+              <p class="condition-meta">Noted <%= prettyDate(c.notedOn) %><% if (c.doctor) { %> · <span translate="no"><%= c.doctor %></span><% } %></p>
+              <% if (c.notes) { %><p class="condition-note"><%= c.notes %></p><% } %>
+            </li>
+          <% }); %>
+        </ul>
+      <% } %>
+    </section>
+
+    <!-- ---------- visit info ---------- -->
+    <section class="panel" id="visit">
+      <header class="panel-head">
+        <div>
+          <h2><span class="panel-title-icon" aria-hidden="true"><%- icon('pin', 17) %></span>Visit information</h2>
+          <p class="panel-sub">What's on file, and who to call.</p>
+        </div>
+      </header>
+      <div class="visit-grid">
+        <div><span class="dt">Phone on file</span><span class="dd" translate="no"><%= patient.phone %></span></div>
+        <div><span class="dt">Email on file</span><span class="dd" translate="no"><%= patient.email %></span></div>
+        <div><span class="dt">Location</span><span class="dd" translate="no"><%= patient.city %></span></div>
+        <div><span class="dt">Patient reference</span><span class="dd"><code class="ref"><%= patient.ref %></code></span></div>
+      </div>
+      <div class="visit-actions">
+        <a class="btn btn-ghost btn-sm" href="/patient-info">Preparing for a visit</a>
+        <a class="btn btn-ghost btn-sm" href="/insurance">Insurance &amp; costs</a>
+        <a class="btn btn-ghost btn-sm" href="tel:<%= phone.deskHref %>">Call billing · <%= phone.desk %></a>
+      </div>
+    </section>
+
+    <p class="viewer-foot">
+      <%- icon('shield', 15) %>
+      Personal details are masked on this page. If anything looks wrong, call Patient Financial Services on
+      <a href="tel:<%= phone.deskHref %>"><%= phone.desk %></a> before paying.
+    </p>
+  </div>
+</main>
+
+<script src="/js/copy.js" defer></script>
+<%- include('partials/footer') %>

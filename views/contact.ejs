@@ -1,0 +1,113 @@
+<%- include('partials/head', { title, description }) %>
+<%- include('partials/header', { active, address, phone }) %>
+
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <div class="crumb">Home / Contact</div>
+      <h1>Visit, call or write to us</h1>
+      <p>We are at <%= address.line1 %> in Round Rock — minutes from downtown and I-35, with free patient parking on site.</p>
+    </div>
+  </div>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="contact-grid">
+        <div class="card contact-card">
+          <h3>Emergency</h3>
+          <p><a href="tel:<%= phone.erHref %>"><%= phone.er %></a></p>
+          <p style="margin-top:6px;color:#7b8d89;font-size:.82rem">Open 24 hours, every day.<br />For a life-threatening emergency, call <b>911</b> first.</p>
+        </div>
+        <div class="card contact-card">
+          <h3>Reception &amp; bookings</h3>
+          <p><a href="tel:<%= phone.deskHref %>"><%= phone.desk %></a></p>
+          <p style="margin-top:6px"><a href="mailto:hello@cedarridgemedical.com">hello@cedarridgemedical.com</a></p>
+        </div>
+        <div class="card contact-card">
+          <h3>Address</h3>
+          <p><%= address.line1 %><br /><%= address.line2 %></p>
+          <p style="margin-top:6px;color:#7b8d89;font-size:.82rem">Free patient parking on site</p>
+        </div>
+        <div class="card contact-card">
+          <h3>Opening hours</h3>
+          <div class="hours" style="color:var(--body)">
+            <div><span>Emergency</span><b style="color:var(--teal-700)">24 hours</b></div>
+            <div><span>Outpatient</span><b style="color:var(--ink)">8 AM – 8 PM</b></div>
+            <div><span>Pharmacy</span><b style="color:var(--ink)">24 hours</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-layout">
+        <div class="card">
+          <h2 style="font-size:1.3rem">Send us a message</h2>
+          <p style="font-size:.92rem">For general questions, records requests or feedback. Please do not send urgent medical information here.</p>
+
+          <% if (sent) { %>
+            <div class="alert alert-ok" role="status"><%- icon('check', 17) %><span>Thank you — your message was received. We usually reply within one business day.</span></div>
+          <% } %>
+
+          <form id="contactForm" action="/contact" method="post" novalidate>
+            <div class="grid2">
+              <div class="field">
+                <label for="cName">Your name <span class="req">*</span></label>
+                <input id="cName" name="name" type="text" required placeholder="Full name" value="<%= values.name || '' %>" aria-describedby="err-cName" />
+                <div class="err" id="err-cName" data-err="cName"><%= errors.cName || '' %></div>
+              </div>
+              <div class="field">
+                <label for="cEmail">Email <span class="req">*</span></label>
+                <input id="cEmail" name="email" type="email" required placeholder="you@example.com" value="<%= values.email || '' %>" aria-describedby="err-cEmail" />
+                <div class="err" id="err-cEmail" data-err="cEmail"><%= errors.cEmail || '' %></div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="cSubject">Subject</label>
+              <select id="cSubject" name="subject">
+                <% subjects.forEach(function (s) { %>
+                  <option <%= values.subject === s ? 'selected' : '' %>><%= s %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cMsg">Message <span class="req">*</span></label>
+              <textarea id="cMsg" name="message" required placeholder="How can we help?" aria-describedby="err-cMsg"><%= values.message || '' %></textarea>
+              <div class="err" id="err-cMsg" data-err="cMsg"><%= errors.cMsg || '' %></div>
+            </div>
+            <button class="btn btn-primary" type="submit" id="contactSubmit">Send message</button>
+          </form>
+        </div>
+
+        <div>
+          <div class="map" style="margin-bottom:18px" aria-label="Illustrative map showing Cedar Ridge Medical Center on W. Cedar Ridge Blvd, Round Rock, TX">
+            <svg viewBox="0 0 600 380" role="img" aria-label="Schematic map of the hospital area">
+              <rect width="600" height="380" fill="#eaf4f2"/>
+              <path d="M0 250 L600 210" stroke="#cfe4df" stroke-width="26"/>
+              <path d="M0 250 L600 210" stroke="#fff" stroke-width="18"/>
+              <path d="M150 380 L220 0" stroke="#cfe4df" stroke-width="18"/>
+              <path d="M150 380 L220 0" stroke="#fff" stroke-width="11"/>
+              <path d="M430 0 L470 380" stroke="#d9e9e5" stroke-width="12"/>
+              <path d="M430 0 L470 380" stroke="#fff" stroke-width="6"/>
+              <rect x="60" y="60" width="70" height="52" rx="6" fill="#dceceb"/>
+              <rect x="300" y="70" width="86" height="60" rx="6" fill="#dceceb"/>
+              <rect x="80" y="290" width="60" height="60" rx="6" fill="#dceceb"/>
+              <rect x="500" y="250" width="70" height="70" rx="6" fill="#dceceb"/>
+              <circle cx="300" cy="240" r="9" fill="#12968c"/>
+              <circle cx="300" cy="240" r="20" fill="#12968c" opacity=".18"/>
+              <text x="24" y="352" fill="#8aa9a4" font-family="sans-serif" font-size="13">W. Cedar Ridge Blvd</text>
+            </svg>
+            <div class="map-pin">Cedar Ridge Medical Center<span><%= address.line1 %>, Round Rock, TX</span></div>
+          </div>
+          <div class="card aside-card">
+            <h3>Getting here</h3>
+            <ul class="info-list">
+              <li><%- icon('car', 16) %><span>Rideshare or CapMetro Route 152 stops at our main entrance.</span></li>
+              <li><%- icon('pin', 16) %><span>From I-35: take Exit 254 west, then turn right onto W. Cedar Ridge Blvd.</span></li>
+              <li><%- icon('clock', 16) %><span>Free patient parking, including accessible spaces by the main door.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<%- include('partials/footer') %>

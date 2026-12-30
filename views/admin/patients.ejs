@@ -1,0 +1,59 @@
+<%- include('../partials/admin-top', { title, active: '/admin/patients' }) %>
+
+<div class="admin-head">
+  <div>
+    <span class="eyebrow">Records</span>
+    <h1>Patients</h1>
+    <p class="admin-lead"><%= rows.length %> record<%= rows.length === 1 ? '' : 's' %><%= q ? ' matching “' + q + '”' : ' on file' %></p>
+  </div>
+  <div class="admin-head-actions">
+    <a class="btn btn-primary" href="/admin/patients/new">Register a patient</a>
+  </div>
+</div>
+
+<form class="card admin-search" method="get" action="/admin/patients" role="search">
+  <label class="sr-only" for="q">Search by name, reference code or phone</label>
+  <input id="q" name="q" value="<%= q %>" placeholder="Search name, reference code or phone…" />
+  <button class="btn btn-primary" type="submit">Search</button>
+  <% if (q) { %><a class="btn btn-ghost" href="/admin/patients">Clear</a><% } %>
+</form>
+
+<% if (rows.length === 0) { %>
+  <div class="card" style="margin-top:18px">
+    <p class="admin-empty">
+      <%= q ? 'No record matches that search.' : 'No patients registered yet.' %>
+      <a href="/admin/patients/new">Register a patient</a> to get started.
+    </p>
+  </div>
+<% } else { %>
+  <div class="card" style="margin-top:18px;padding:0;overflow:hidden">
+    <table class="admin-table wide">
+      <thead>
+        <tr>
+          <th>Patient</th><th>Reference</th><th>Conditions</th><th>Reports</th>
+          <th class="num">Billed</th><th class="num">Balance</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% rows.forEach(function (p) { var t = patientTotals(p, today); %>
+          <tr>
+            <td>
+              <a href="/admin/patients/<%= p.ref %>" translate="no"><b><%= p.first %> <%= p.last %></b></a>
+              <span class="sub">DOB <%= p.dob %> · <%= p.address.city %>, <%= p.address.state %></span>
+            </td>
+            <td><code class="ref"><%= p.ref %></code></td>
+            <td><%= p.conditions.length %></td>
+            <td><%= p.reports.length %></td>
+            <td class="num"><%= money(t.billed) %></td>
+            <td class="num"><b><%= money(t.balance) %></b></td>
+            <td>
+              <span class="chip <%= p.status === 'discharged' ? '' : 'warm' %>"><%= p.status === 'discharged' ? 'Discharged' : 'Active' %></span>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<%- include('../partials/admin-bottom') %>

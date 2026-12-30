@@ -1,0 +1,494 @@
+<%- include('../partials/admin-top', { title, active: '/admin/patients' }) %>
+<%
+  const errs = typeof errors !== 'undefined' ? errors : {};
+  const pane = typeof openPane !== 'undefined' ? openPane : '';
+  const bv = typeof billValues !== 'undefined' ? billValues : {};
+  const payv = typeof paymentValues !== 'undefined' ? paymentValues : (patient.payment || {});
+  const payErrs = errs.payment || {};
+  const payDefaults = billing.resolvePayment({});
+  const payEffective = billing.resolvePayment(patient);
+%>
+
+<div class="admin-head">
+  <div class="admin-head-id">
+    <% if (patient.photo) { %>
+      <img class="avatar sm" src="<%= patient.photo %>" width="56" height="56" alt="" />
+    <% } else { %>
+      <span class="avatar sm avatar-initials" aria-hidden="true"><%= (patient.first[0] + patient.last[0]).toUpperCase() %></span>
+    <% } %>
+    <div>
+    <a class="back-link" href="/admin/patients">← All patients</a>
+    <h1 translate="no"><%= patient.first %> <%= patient.last %></h1>
+    <p class="admin-lead">
+      <code class="ref big"><%= patient.ref %></code>
+      <span class="chip <%= patient.status === 'discharged' ? '' : 'warm' %>"><%= patient.status === 'discharged' ? 'Discharged' : 'Active' %></span>
+      <span class="sub">Registered <%= prettyDate(new Date(patient.createdAt).toISOString().slice(0,10)) %></span>
+    </p>
+    </div>
+  </div>
+  <div class="admin-head-actions">
+    <button class="btn btn-ghost btn-sm" type="button" data-copy="<%= patient.ref %>" data-copied="Reference copied">Copy reference</button>
+    <a class="btn btn-ghost btn-sm" href="/track/<%= patient.ref %>" target="_blank" rel="noopener">Patient view</a>
+    <a class="btn btn-ghost btn-sm" href="/track/<%= patient.ref %>/statement.pdf" target="_blank" rel="noopener">Statement PDF</a>
+    <form method="post" action="/admin/patients/<%= patient.ref %>/status" style="display:inline">
+      <input type="hidden" name="status" value="<%= patient.status === 'discharged' ? 'active' : 'discharged' %>" />
+      <button class="btn btn-ghost btn-sm" type="submit"><%= patient.status === 'discharged' ? 'Re-activate' : 'Mark discharged' %></button>
+    </form>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <span class="stat-label">Billed</span>
+    <b class="stat-value"><%= money(totals.billed) %></b>
+    <span class="stat-sub"><%= patient.bills.length %> invoice<%= patient.bills.length === 1 ? '' : 's' %></span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Paid</span>
+    <b class="stat-value"><%= money(totals.paid) %></b>
+    <span class="stat-sub"><%= totals.openBills %> open invoice<%= totals.openBills === 1 ? '' : 's' %></span>
+  </div>
+  <div class="stat-card highlight">
+    <span class="stat-label">Balance due</span>
+    <b class="stat-value"><%= money(totals.balance) %></b>
+    <span class="stat-sub"><%= totals.overdue %> overdue</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Chart</span>
+    <b class="stat-value"><%= patient.conditions.length %> / <%= patient.reports.length %></b>
+    <span class="stat-sub">conditions / reports</span>
+  </div>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>Patient details</h2></div>
+  <div class="detail-grid">
+    <div><span class="dt">Date of birth</span><span class="dd"><%= patient.dob %> · <%= patient.sex %></span></div>
+    <div><span class="dt">Phone</span><span class="dd" translate="no"><%= formatPhone(patient.phone) %></span></div>
+    <div><span class="dt">Email</span><span class="dd" translate="no"><%= patient.email || '—' %></span></div>
+    <div><span class="dt">Address</span><span class="dd"><%= patient.address.line1 ? patient.address.line1 + ', ' : '' %><%= patient.address.city %>, <%= patient.address.state %> <%= patient.address.zip %></span></div>
+    <div><span class="dt">Insurance</span><span class="dd"><%= patient.insurance.provider || 'Self-pay' %><%= patient.insurance.memberId ? ' · ' + patient.insurance.memberId : '' %></span></div>
+    <div><span class="dt">Allergies</span><span class="dd"><%= patient.allergies || 'None recorded' %></span></div>
+  </div>
+  <% if (patient.notes) { %><p class="admin-note"><%= patient.notes %></p><% } %>
+</section>
+
+<div id="conditions" class="admin-split">
+  <section class="card">
+    <div class="card-head">
+      <h2>Conditions <span class="count"><%= patient.conditions.length %></span></h2>
+    </div>
+    <% if (patient.conditions.length === 0) { %>
+      <p class="admin-empty">No conditions recorded yet.</p>
+    <% } else { %>
+      <ul class="record-list">
+        <% patient.conditions.forEach(function (c) { %>
+          <li>
+            <div class="record-main">
+              <b><%= c.name %></b>
+              <% if (c.icd) { %><code class="ref"><%= c.icd %></code><% } %>
+              <span class="chip status-<%= c.status %>"><%= statusLabel(c.status) %></span>
+              <span class="sub">Noted <%= prettyDate(c.notedOn) %><% if (c.doctor) { %> · <span translate="no"><%= c.doctor %></span><% } %></span>
+              <% if (c.notes) { %><p class="record-note"><%= c.notes %></p><% } %>
+            </div>
+            <form method="post" action="/admin/patients/<%= patient.ref %>/conditions/<%= c.id %>/status" class="inline-form">
+              <label class="sr-only" for="cs-<%= c.id %>">Status for <%= c.name %></label>
+              <select id="cs-<%= c.id %>" name="status">
+                <% ['active','monitoring','resolved'].forEach(function (s) { %>
+                  <option value="<%= s %>"<%= c.status === s ? ' selected' : '' %>><%= statusLabel(s) %></option>
+                <% }); %>
+              </select>
+              <button class="btn btn-ghost btn-sm" type="submit">Update</button>
+            </form>
+          </li>
+        <% }); %>
+      </ul>
+    <% } %>
+
+    <details class="admin-detail"<%= pane === 'condition' ? ' open' : '' %>>
+      <summary>Add a condition</summary>
+      <form method="post" action="/admin/patients/<%= patient.ref %>/conditions" class="admin-form tight" novalidate>
+        <% if (errs.condition) { %><div class="alert alert-error" role="alert"><%- icon('alert', 16) %><span>Check the condition fields.</span></div><% } %>
+        <div class="field">
+          <label for="c-name">Condition / diagnosis</label>
+          <input id="c-name" name="name" class="<%= errs.condition && errs.condition.name ? 'invalid' : '' %>" required />
+          <% if (errs.condition && errs.condition.name) { %><span class="err"><%= errs.condition.name %></span><% } %>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="c-icd">ICD-10 <span class="hint">(optional)</span></label>
+            <input id="c-icd" name="icd" placeholder="E11.9" />
+          </div>
+          <div class="field">
+            <label for="c-status">Status</label>
+            <select id="c-status" name="status">
+              <option value="active">Active</option>
+              <option value="monitoring">Monitoring</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="c-noted">Noted on</label>
+            <input id="c-noted" name="notedOn" type="date" max="<%= today %>" value="<%= today %>" />
+          </div>
+          <div class="field">
+            <label for="c-doctor">Physician</label>
+            <input id="c-doctor" name="doctor" placeholder="Dr. Reyes" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="c-notes">Clinical notes</label>
+          <textarea id="c-notes" name="notes"></textarea>
+        </div>
+        <button class="btn btn-primary btn-sm" type="submit">Add condition</button>
+      </form>
+    </details>
+  </section>
+
+  <section id="reports" class="card">
+    <div class="card-head">
+      <h2>Medical reports <span class="count"><%= patient.reports.length %></span></h2>
+    </div>
+    <% if (patient.reports.length === 0) { %>
+      <p class="admin-empty">No reports filed yet.</p>
+    <% } else { %>
+      <ul class="record-list">
+        <% patient.reports.forEach(function (r) { %>
+          <li>
+            <div class="record-main">
+              <b><%= r.title %></b>
+              <span class="chip"><%= r.type %></span>
+              <span class="chip status-<%= r.status %>"><%= statusLabel(r.status) %></span>
+              <span class="sub"><%= prettyDate(r.performedOn) %><% if (r.doctor) { %> · <span translate="no"><%= r.doctor %></span><% } %></span>
+              <% if (r.summary) { %><p class="record-note"><%= r.summary %></p><% } %>
+            </div>
+            <form method="post" action="/admin/patients/<%= patient.ref %>/reports/<%= r.id %>/status" class="inline-form">
+              <input type="hidden" name="status" value="<%= r.status === 'final' ? 'draft' : 'final' %>" />
+              <button class="btn btn-ghost btn-sm" type="submit"><%= r.status === 'final' ? 'Reopen' : 'Mark final' %></button>
+            </form>
+          </li>
+        <% }); %>
+      </ul>
+    <% } %>
+
+    <details class="admin-detail"<%= pane === 'report' ? ' open' : '' %>>
+      <summary>File a report</summary>
+      <form method="post" action="/admin/patients/<%= patient.ref %>/reports" class="admin-form tight" novalidate>
+        <% if (errs.report) { %><div class="alert alert-error" role="alert"><%- icon('alert', 16) %><span>Check the report fields.</span></div><% } %>
+        <div class="field">
+          <label for="r-title">Report title</label>
+          <input id="r-title" name="title" class="<%= errs.report && errs.report.title ? 'invalid' : '' %>" placeholder="Chest X-ray, two views" required />
+          <% if (errs.report && errs.report.title) { %><span class="err"><%= errs.report.title %></span><% } %>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="r-type">Type</label>
+            <select id="r-type" name="type">
+              <% ['Laboratory','Imaging','Pathology','Cardiology','Discharge summary','Other'].forEach(function (t) { %>
+                <option value="<%= t %>"><%= t %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="field">
+            <label for="r-date">Performed on</label>
+            <input id="r-date" name="performedOn" type="date" max="<%= today %>" value="<%= today %>" />
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="r-doctor">Reported by</label>
+            <input id="r-doctor" name="doctor" placeholder="Dr. Whitfield" />
+          </div>
+          <div class="field">
+            <label for="r-status">Status</label>
+            <select id="r-status" name="status">
+              <option value="draft">Draft</option>
+              <option value="final">Final</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="r-summary">Findings / summary</label>
+          <textarea id="r-summary" name="summary"></textarea>
+        </div>
+        <button class="btn btn-primary btn-sm" type="submit">File report</button>
+      </form>
+    </details>
+  </section>
+</div>
+
+<section id="billing" class="card">
+  <div class="card-head">
+    <h2>Billing <span class="count"><%= patient.bills.length %></span></h2>
+    <span class="sub"><%= money(totals.balance) %> outstanding</span>
+  </div>
+
+  <% if (patient.bills.length === 0) { %>
+    <p class="admin-empty">No invoices raised yet.</p>
+  <% } else { %>
+    <div class="invoice-list">
+      <% patient.bills.forEach(function (b) { var t = billTotals(b, today); %>
+        <article class="invoice">
+          <header>
+            <div>
+              <b><%= b.number %></b>
+              <span class="chip status-<%= t.status %>"><%= statusLabel(t.status) %></span>
+              <span class="sub">Issued <%= prettyDate(b.issuedOn) %><%= b.dueOn ? ' · due ' + prettyDate(b.dueOn) : '' %></span>
+            </div>
+            <div class="invoice-amounts">
+              <span class="sub">Total</span> <b><%= money(t.total) %></b>
+              <span class="sub">Balance</span> <b class="<%= t.balance > 0 ? 'due' : 'settled' %>"><%= money(t.balance) %></b>
+            </div>
+          </header>
+
+          <table class="admin-table compact">
+            <thead><tr><th>Service</th><th>Code</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Amount</th></tr></thead>
+            <tbody>
+              <% b.items.forEach(function (it) { %>
+                <tr>
+                  <td><%= it.desc %></td>
+                  <td><code class="ref"><%= it.code || '—' %></code></td>
+                  <td class="num"><%= it.qty %></td>
+                  <td class="num"><%= money(it.unitPrice) %></td>
+                  <td class="num"><%= money(it.qty * it.unitPrice) %></td>
+                </tr>
+              <% }); %>
+              <% (b.adjustments || []).forEach(function (a) { %>
+                <tr class="adj"><td colspan="4"><%= a.desc %></td><td class="num">−<%= money(a.amount) %></td></tr>
+              <% }); %>
+            </tbody>
+          </table>
+
+          <div class="invoice-foot">
+            <div>
+              <% if ((b.payments || []).length) { %>
+                <ul class="payment-list">
+                  <% b.payments.forEach(function (p) { %>
+                    <li><b><%= money(p.amount) %></b> <span class="sub"><%= p.method %> · <%= prettyDate(p.paidOn) %><%= p.reference ? ' · ' + p.reference : '' %></span></li>
+                  <% }); %>
+                </ul>
+              <% } else { %>
+                <span class="sub">No payments recorded.</span>
+              <% } %>
+            </div>
+            <div class="invoice-actions">
+              <a class="btn btn-ghost btn-sm" href="/admin/patients/<%= patient.ref %>/bills/<%= b.number %>">Open invoice</a>
+              <a class="btn btn-ghost btn-sm" href="/pay/<%= patient.ref %>/<%= b.number %>" target="_blank" rel="noopener">Patient pay page</a>
+            </div>
+          </div>
+
+          <% if (t.balance > 0) { %>
+            <details class="admin-detail">
+              <summary>Record a payment of <%= money(t.balance) %></summary>
+              <form method="post" action="/admin/patients/<%= patient.ref %>/bills/<%= b.number %>/payments" class="admin-form tight" novalidate>
+                <% if (errs.payment) { %><div class="alert alert-error" role="alert"><%- icon('alert', 16) %><span>Check the payment fields.</span></div><% } %>
+                <div class="grid2">
+                  <div class="field">
+                    <label for="p-amt-<%= b.number %>">Amount received</label>
+                    <input id="p-amt-<%= b.number %>" name="amount" value="<%= (t.balance / 100).toFixed(2) %>" inputmode="decimal" class="<%= errs.payment && errs.payment.amount ? 'invalid' : '' %>" />
+                    <% if (errs.payment && errs.payment.amount) { %><span class="err"><%= errs.payment.amount %></span><% } %>
+                  </div>
+                  <div class="field">
+                    <label for="p-method-<%= b.number %>">Method</label>
+                    <select id="p-method-<%= b.number %>" name="method">
+                      <% ['Bank transfer','Card','Cash','Check','Insurance'].forEach(function (m) { %>
+                        <option value="<%= m %>"><%= m %></option>
+                      <% }); %>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid2">
+                  <div class="field">
+                    <label for="p-date-<%= b.number %>">Received on</label>
+                    <input id="p-date-<%= b.number %>" name="paidOn" type="date" value="<%= today %>" />
+                  </div>
+                  <div class="field">
+                    <label for="p-ref-<%= b.number %>">Reference <span class="hint">(check no., transfer ref)</span></label>
+                    <input id="p-ref-<%= b.number %>" name="reference" />
+                  </div>
+                </div>
+                <button class="btn btn-primary btn-sm" type="submit">Post payment</button>
+              </form>
+            </details>
+          <% } %>
+        </article>
+      <% }); %>
+    </div>
+  <% } %>
+
+  <details class="admin-detail standalone"<%= pane === 'bill' ? ' open' : '' %>>
+    <summary>Raise a new invoice</summary>
+    <form method="post" action="/admin/patients/<%= patient.ref %>/bills" class="admin-form tight" novalidate>
+      <% if (errs.bill) { %><div class="alert alert-error" role="alert"><%- icon('alert', 16) %><span>Check the invoice lines — at least one charge is required.</span></div><% } %>
+      <table class="admin-table compact line-items">
+        <thead><tr><th>Service</th><th>Code</th><th class="num">Qty</th><th class="num">Unit price</th></tr></thead>
+        <tbody>
+          <% for (var i = 0; i < 4; i++) { %>
+            <tr>
+              <td><label class="sr-only" for="li-desc-<%= i %>">Service <%= i + 1 %></label>
+                <input id="li-desc-<%= i %>" name="item<%= i + 1 %>_desc" placeholder="Emergency visit, level 3" value="<%= (bv.items && bv.items[i] && bv.items[i].desc) || '' %>" /></td>
+              <td><input name="item<%= i + 1 %>_code" placeholder="99284" value="<%= (bv.items && bv.items[i] && bv.items[i].code) || '' %>" /></td>
+              <td class="num"><input name="item<%= i + 1 %>_qty" value="<%= (bv.items && bv.items[i] && bv.items[i].qty) || 1 %>" inputmode="numeric" style="max-width:70px" /></td>
+              <td class="num"><input name="item<%= i + 1 %>_unitPrice" placeholder="650.00" value="<%= (bv.items && bv.items[i] && bv.items[i].unitPrice) || '' %>" inputmode="decimal" style="max-width:110px" /></td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+      <div class="grid2-3" style="margin-top:16px">
+        <div class="field">
+          <label for="b-due">Due date <span class="hint">(optional)</span></label>
+          <input id="b-due" name="dueOn" type="date" value="<%= bv.dueOn || '' %>" />
+        </div>
+        <div class="field">
+          <label for="b-adj">Adjustment <span class="hint">(insurance / charity, optional)</span></label>
+          <input id="b-adj" name="adjustment" placeholder="0.00" inputmode="decimal" value="<%= bv.adjustment || '' %>" />
+        </div>
+        <div class="field">
+          <label for="b-adjlabel">Adjustment label</label>
+          <input id="b-adjlabel" name="adjustmentLabel" placeholder="Insurance adjustment" value="<%= bv.adjustmentLabel || '' %>" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="b-notes">Invoice notes</label>
+        <textarea id="b-notes" name="notes"><%= bv.notes || '' %></textarea>
+      </div>
+      <button class="btn btn-primary" type="submit">Create invoice</button>
+    </form>
+  </details>
+</section>
+
+<section id="payment" class="card">
+  <div class="card-head">
+    <h2>Payment details <span class="chip <%= payEffective.isCustom ? 'warm' : '' %>"><%= payEffective.isCustom ? 'Custom for this patient' : 'Hospital defaults' %></span></h2>
+    <span class="sub">Shown on this patient's pay page and invoice PDFs</span>
+  </div>
+
+  <p class="admin-hint">
+    Leave a field blank to use the hospital-wide value. Fill any of them in and this
+    patient's bill shows these details instead — useful for study accounts, employers,
+    attorney liens or a different remittance address.
+  </p>
+
+  <div class="pay-preview">
+    <div>
+      <span class="stat-label">Currently shown to the patient</span>
+      <p class="pay-preview-address">
+        <b><%= payEffective.address.name %></b><br />
+        <% payEffective.address.lines.forEach(function (line) { %><%= line %><br /><% }); %>
+      </p>
+    </div>
+    <div>
+      <span class="stat-label">Bank</span>
+      <p class="pay-preview-address">
+        <b><%= payEffective.bank.bankName %></b><br />
+        Account <%= payEffective.bank.accountNumber %><br />
+        Routing (ABA) <%= payEffective.bank.routingNumber %>
+      </p>
+    </div>
+  </div>
+
+  <details class="admin-detail"<%= pane === 'payment' ? ' open' : '' %>>
+    <summary><%= payEffective.isCustom ? 'Edit payment details' : 'Set payment details for this patient' %></summary>
+    <form method="post" action="/admin/patients/<%= patient.ref %>/payment" class="admin-form tight" novalidate>
+      <% if (payErrs.state || payErrs.zip || payErrs.routingNumber || payErrs.accountNumber) { %>
+        <div class="alert alert-error" role="alert"><%- icon('alert', 16) %><span>Check the highlighted fields.</span></div>
+      <% } %>
+
+      <div class="field">
+        <label for="p-name">Payee / practice name <span class="hint">(blank = <%= payDefaults.address.name %>)</span></label>
+        <input id="p-name" name="name" value="<%= payv.name || '' %>" placeholder="<%= payDefaults.address.name %>" maxlength="120" />
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="p-line1">Address line 1</label>
+          <input id="p-line1" name="line1" value="<%= payv.line1 || '' %>" placeholder="<%= payDefaults.address.lines[0] %>" maxlength="120" />
+        </div>
+        <div class="field">
+          <label for="p-line2">Address line 2 <span class="hint">(optional)</span></label>
+          <input id="p-line2" name="line2" value="<%= payv.line2 || '' %>" placeholder="Suite, department…" maxlength="120" />
+        </div>
+      </div>
+
+      <div class="grid3">
+        <div class="field">
+          <label for="p-city">City</label>
+          <input id="p-city" name="city" value="<%= payv.city || '' %>" placeholder="Round Rock" maxlength="80" />
+        </div>
+        <div class="field">
+          <label for="p-state">State</label>
+          <input id="p-state" name="state" class="<%= payErrs.state ? 'invalid' : '' %>" value="<%= payv.state || '' %>" placeholder="TX" maxlength="2" />
+          <% if (payErrs.state) { %><span class="err"><%= payErrs.state %></span><% } %>
+        </div>
+        <div class="field">
+          <label for="p-zip">ZIP</label>
+          <input id="p-zip" name="zip" class="<%= payErrs.zip ? 'invalid' : '' %>" value="<%= payv.zip || '' %>" placeholder="78664" maxlength="10" inputmode="numeric" />
+          <% if (payErrs.zip) { %><span class="err"><%= payErrs.zip %></span><% } %>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="p-bank">Bank name</label>
+          <input id="p-bank" name="bankName" value="<%= payv.bankName || '' %>" placeholder="<%= payDefaults.bank.bankName %>" maxlength="80" />
+        </div>
+        <div class="field">
+          <label for="p-accountname">Account holder</label>
+          <input id="p-accountname" name="accountName" value="<%= payv.accountName || '' %>" placeholder="<%= payDefaults.bank.accountName %>" maxlength="120" />
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="p-account">Account number</label>
+          <input id="p-account" name="accountNumber" class="<%= payErrs.accountNumber ? 'invalid' : '' %>" value="<%= payv.accountNumber || '' %>" placeholder="<%= payDefaults.bank.accountNumber %>" maxlength="34" inputmode="numeric" />
+          <% if (payErrs.accountNumber) { %><span class="err"><%= payErrs.accountNumber %></span><% } %>
+        </div>
+        <div class="field">
+          <label for="p-routing">Routing number (ABA)</label>
+          <input id="p-routing" name="routingNumber" class="<%= payErrs.routingNumber ? 'invalid' : '' %>" value="<%= payv.routingNumber || '' %>" placeholder="<%= payDefaults.bank.routingNumber %>" maxlength="9" inputmode="numeric" />
+          <% if (payErrs.routingNumber) { %><span class="err"><%= payErrs.routingNumber %></span><% } %>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="p-note">Note for the patient <span class="hint">(optional — shows on the pay page and invoice)</span></label>
+        <textarea id="p-note" name="note" maxlength="300" placeholder="Make checks payable to … and include the invoice number."><%= payv.note || '' %></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary btn-sm" type="submit">Save payment details</button>
+        <span class="sub">Blank fields fall back to the hospital defaults.</span>
+      </div>
+    </form>
+
+    <% if (payEffective.isCustom) { %>
+      <form method="post" action="/admin/patients/<%= patient.ref %>/payment/clear" class="inline-form" data-confirm="Clear this patient's payment details and go back to the hospital defaults?">
+        <button class="btn btn-ghost btn-sm" type="submit">Clear — use hospital defaults</button>
+      </form>
+    <% } %>
+  </details>
+</section>
+
+<% if (notices.length) { %>
+  <section class="card">
+    <div class="card-head"><h2>Payment claims from the patient</h2></div>
+    <ul class="notice-list">
+      <% notices.forEach(function (n) { %>
+        <li>
+          <div>
+            <b><%= money(n.amount) %></b>
+            <span class="sub"><%= n.method %> · <%= n.billNumber %> · claimed <%= prettyDate(new Date(n.createdAt).toISOString().slice(0,10)) %></span>
+            <% if (n.note) { %><p class="record-note"><%= n.note %></p><% } %>
+          </div>
+          <span class="chip warm">Unverified</span>
+        </li>
+      <% }); %>
+    </ul>
+    <p class="admin-hint">Record the matching payment above; the claim clears itself.</p>
+  </section>
+<% } %>
+
+<%- include('../partials/admin-bottom') %>

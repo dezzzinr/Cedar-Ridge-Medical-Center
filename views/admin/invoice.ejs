@@ -1,0 +1,99 @@
+<%- include('../partials/admin-top', { title, active: '/admin/patients' }) %>
+
+<div class="admin-head no-print">
+  <div>
+    <a class="back-link" href="/admin/patients/<%= patient.ref %>#billing">← Back to <span translate="no"><%= patient.first %> <%= patient.last %></span></a>
+    <h1>Invoice <%= bill.number %></h1>
+    <p class="admin-lead"><span class="chip status-<%= totals.status %>"><%= statusLabel(totals.status) %></span> <%= money(totals.balance) %> outstanding</p>
+  </div>
+  <div class="admin-head-actions">
+    <button class="btn btn-ghost btn-sm" type="button" data-print="1">Print</button>
+    <a class="btn btn-ghost btn-sm" href="/pay/<%= patient.ref %>/<%= bill.number %>/pdf" target="_blank" rel="noopener">Download PDF</a>
+    <a class="btn btn-ghost btn-sm" href="/pay/<%= patient.ref %>/<%= bill.number %>" target="_blank" rel="noopener">Patient pay page</a>
+  </div>
+</div>
+
+<article class="invoice-sheet card">
+  <header class="sheet-head">
+    <div class="sheet-brand">
+      <span class="logo-mark" aria-hidden="true"><%- icon('crossWhite', 22) %></span>
+      <div>
+        <b>Cedar Ridge Medical Center</b>
+        <span>1420 W. Cedar Ridge Blvd · Round Rock, TX 78664</span>
+        <span>(512) 555-0177 · billing@cedarridgemedical.com</span>
+      </div>
+    </div>
+    <div class="sheet-meta">
+      <b>Invoice <%= bill.number %></b>
+      <span>Issued <%= prettyDate(bill.issuedOn) %></span>
+      <% if (bill.dueOn) { %><span>Due <%= prettyDate(bill.dueOn) %></span><% } %>
+      <span>Patient ref <code class="ref"><%= patient.ref %></code></span>
+    </div>
+  </header>
+
+  <div class="sheet-parties">
+    <div>
+      <span class="dt">Billed to</span>
+      <b translate="no"><%= patient.first %> <%= patient.last %></b>
+      <span translate="no"><%= patient.address.line1 ? patient.address.line1 + ', ' : '' %><%= patient.address.city %>, <%= patient.address.state %> <%= patient.address.zip %></span>
+      <span translate="no"><%= formatPhone(patient.phone) %><%= patient.email ? ' · ' + patient.email : '' %></span>
+      <span><%= patient.insurance.provider || 'Self-pay' %><%= patient.insurance.memberId ? ' · ' + patient.insurance.memberId : '' %></span>
+    </div>
+    <div>
+      <span class="dt">Amount due</span>
+      <b class="sheet-due"><%= money(totals.balance) %></b>
+      <span class="sub">Payment reference: <code class="ref"><%= patient.ref %> <%= bill.number %></code></span>
+    </div>
+  </div>
+
+  <table class="admin-table compact">
+    <thead><tr><th>Service</th><th>Code</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+      <% bill.items.forEach(function (it) { %>
+        <tr>
+          <td><%= it.desc %></td>
+          <td><code class="ref"><%= it.code || '—' %></code></td>
+          <td class="num"><%= it.qty %></td>
+          <td class="num"><%= money(it.unitPrice) %></td>
+          <td class="num"><%= money(it.qty * it.unitPrice) %></td>
+        </tr>
+      <% }); %>
+      <% (bill.adjustments || []).forEach(function (a) { %>
+        <tr class="adj"><td colspan="4"><%= a.desc %></td><td class="num">−<%= money(a.amount) %></td></tr>
+      <% }); %>
+    </tbody>
+    <tfoot>
+      <tr><td colspan="4" class="num">Subtotal</td><td class="num"><%= money(totals.subtotal) %></td></tr>
+      <% if (totals.adjustments) { %><tr><td colspan="4" class="num">Adjustments</td><td class="num">−<%= money(totals.adjustments) %></td></tr><% } %>
+      <tr class="total"><td colspan="4" class="num">Total</td><td class="num"><%= money(totals.total) %></td></tr>
+      <tr><td colspan="4" class="num">Paid to date</td><td class="num"><%= money(totals.paid) %></td></tr>
+      <tr class="total"><td colspan="4" class="num">Balance due</td><td class="num"><%= money(totals.balance) %></td></tr>
+    </tfoot>
+  </table>
+
+  <% if ((bill.payments || []).length) { %>
+    <div class="sheet-block">
+      <span class="dt">Payments received</span>
+      <ul class="payment-list">
+        <% bill.payments.forEach(function (p) { %>
+          <li><b><%= money(p.amount) %></b> <span class="sub"><%= p.method %> · <%= prettyDate(p.paidOn) %><%= p.reference ? ' · ' + p.reference : '' %></span></li>
+        <% }); %>
+      </ul>
+    </div>
+  <% } %>
+
+  <div class="sheet-block bank-mini">
+    <span class="dt">Pay by bank transfer</span>
+    <p><%= BANK.bankName %> · <%= BANK.accountName %><br />
+      Account <code><%= BANK.accountNumber %></code> · Routing (ABA) <code><%= BANK.routingNumber %></code></p>
+    <p class="sub">Always quote <code class="ref"><%= patient.ref %> <%= bill.number %></code> as the payment reference.</p>
+  </div>
+
+  <% if (bill.notes) { %><div class="sheet-block"><span class="dt">Notes</span><p><%= bill.notes %></p></div><% } %>
+
+  <footer class="sheet-foot">
+    Questions about this bill? Call Patient Financial Services on (512) 555-0177, Monday–Friday, 8 a.m.–6 p.m. Central.
+  </footer>
+</article>
+
+<%- include('../partials/admin-bottom') %>

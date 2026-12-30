@@ -1,0 +1,25 @@
+{
+  "name": "cedar-ridge-medical-center",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hospital website and appointment booking app for Cedar Ridge Medical Center (Node.js + Express + EJS)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/api.test.js tests/pg.test.js",
+    "seed": "node scripts/seed.js",
+    "db:init": "node scripts/db-init.js",
+    "db:seed": "node scripts/seed.js",
+    "db:reset": "node scripts/db-init.js --reset"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "pdfkit": "^0.21.0",
+    "pg": "^8.23.1"
+  }
+}

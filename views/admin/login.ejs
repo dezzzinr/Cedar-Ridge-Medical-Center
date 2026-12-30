@@ -1,0 +1,31 @@
+<%- include('../partials/admin-top', { title, active: '/admin' }) %>
+
+<section class="admin-login">
+  <div class="card">
+    <span class="eyebrow">Staff only</span>
+    <h1 style="font-size:1.6rem;margin:6px 0 8px">Sign in to the staff console</h1>
+    <p style="font-size:.92rem;color:#5b6f6b;margin-bottom:20px">
+      Register patients, file conditions and reports, raise invoices and take payments.
+    </p>
+
+    <% if (error) { %>
+      <div class="alert alert-error" role="alert"><%- icon('alert', 16) %><span><%= error %></span></div>
+    <% } %>
+
+    <form method="post" action="/admin/login" novalidate>
+      <input type="hidden" name="next" value="<%= next %>" />
+      <div class="field">
+        <label for="password">Admin password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required autofocus />
+      </div>
+      <button class="btn btn-primary" type="submit"<%= locked ? ' disabled' : '' %>>Sign in</button>
+    </form>
+
+    <p class="admin-hint">
+      Demo password: <code>cedarridge</code> — set <code>ADMIN_PASSWORD</code> in the environment to change it.
+    </p>
+    <p class="admin-hint">Looking for your bill? <a href="/track">Track your care</a> instead.</p>
+  </div>
+</section>
+
+<%- include('../partials/admin-bottom') %>

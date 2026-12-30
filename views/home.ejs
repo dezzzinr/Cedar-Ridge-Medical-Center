@@ -1,0 +1,219 @@
+<%- include('partials/head', { title, description }) %>
+<%- include('partials/header', { active, address, phone }) %>
+
+<main id="main">
+  <section class="hero hero-home" aria-label="Welcome to Cedar Ridge Medical Center">
+    <div class="wrap hero-home-content">
+      <form class="hero-reference-search" action="/track" method="get" role="search">
+        <label for="heroRef">Already have a patient reference?</label>
+        <div class="hero-reference-control">
+          <span class="hero-reference-icon" aria-hidden="true"><%- icon('search', 19) %></span>
+          <input id="heroRef" name="ref" type="text" placeholder="Enter reference code" autocomplete="off" autocapitalize="characters" spellcheck="false" required />
+          <button type="submit">Find record <%- icon('arrow', 15) %></button>
+        </div>
+      </form>
+      <span class="hero-kicker"><span class="hero-live-dot"></span> Here for Round Rock, every day</span>
+      <h1>Care that moves<br />you forward.</h1>
+      <p class="hero-home-lede">Expert hands. Clear answers. A healthier life, close to home.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="/appointments">Get an appointment <%- icon('arrow', 16) %></a>
+        <a class="hero-text-link" href="/departments">Explore our services <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class="wrap hero-caption"><span>Thoughtful care, rooted in community.</span><span>Round Rock, Texas <span aria-hidden="true">·</span> Open 24 hours</span></div>
+  </section>
+
+  <div class="quick">
+    <div class="wrap quick-grid">
+      <a class="qcard" href="/appointments">
+        <span class="qi" aria-hidden="true"><%- icon('calendar', 21) %></span>
+        <span><b>Book a visit</b><span>Choose doctor &amp; time</span></span>
+      </a>
+      <a class="qcard" href="/doctors">
+        <span class="qi" aria-hidden="true"><%- icon('stethoscope', 21) %></span>
+        <span><b>Find a doctor</b><span>36 physicians</span></span>
+      </a>
+      <a class="qcard" href="/departments">
+        <span class="qi" aria-hidden="true"><%- icon('hospital', 21) %></span>
+        <span><b>Departments</b><span>18 specialty services</span></span>
+      </a>
+      <a class="qcard urgent" href="tel:<%= phone.erHref %>">
+        <span class="qi" aria-hidden="true"><%- icon('pulse', 21) %></span>
+        <span><b>Emergency</b><span>Call 911 · ER open 24/7</span></span>
+      </a>
+    </div>
+  </div>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="stats reveal">
+        <div class="stat"><b>36</b><span>Board-certified physicians</span></div>
+        <div class="stat"><b>18</b><span>Specialty departments</span></div>
+        <div class="stat"><b>120</b><span>Inpatient beds</span></div>
+        <div class="stat"><b>24/7</b><span>Emergency &amp; pharmacy</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Our departments</span>
+        <h2>One hospital, every specialty you need.</h2>
+        <p>From routine check-ups to complex surgery, our specialists work as one team around your care plan.</p>
+      </div>
+      <div class="grid g-dept reveal">
+        <% departments.slice(0, 6).forEach(function (d) { %>
+          <article class="card dept-card">
+            <div class="di" aria-hidden="true"><%- icon(d.icon, 24) %></div>
+            <h3><%= d.name %></h3>
+            <p><%= d.blurb %></p>
+            <div class="dept-meta">
+              <% d.chips.forEach(function (c) { %><span class="chip"><%= c %></span><% }); %>
+              <% if (d.tag) { %><span class="chip warm"><%= d.tag %></span><% } %>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+      <div style="margin-top:34px"><a class="btn btn-ghost" href="/departments">See all departments</a></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="sec-head reveal" style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;max-width:none;flex-wrap:wrap">
+        <div style="max-width:52ch">
+          <span class="eyebrow">Meet the team</span>
+          <h2>Our physicians in clinic this week.</h2>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="/doctors">All doctors</a>
+      </div>
+      <div class="grid g-4 reveal">
+        <% doctors.forEach(function (d) { %>
+          <article class="doctor-profile-card home-doctor-card" data-dept="<%= d.dept %>">
+            <div class="doctor-profile-top">
+              <span class="doctor-avatar" aria-hidden="true"><%= d.initials %><span class="doctor-avatar-mark"><%- icon('sparkle', 14) %></span></span>
+              <span class="doctor-availability"><i aria-hidden="true"></i>Appointments open</span>
+            </div>
+            <div class="doctor-profile-name">
+              <span class="doctor-specialty"><%- icon('stethoscope', 14) %><%= deptName(d.dept) %></span>
+              <h2><%= d.name %></h2>
+              <p><%= d.role %></p>
+            </div>
+            <div class="doctor-profile-stats">
+              <div><b><%= d.years %></b><span>Years experience</span></div>
+              <div><b><%= d.fee %></b><span>Visit fee</span></div>
+            </div>
+            <div class="doctor-profile-hours">
+              <span class="doctor-hours-icon" aria-hidden="true"><%- icon('calendar', 17) %></span>
+              <span><small>Clinic hours</small><b><%= d.days %></b></span>
+              <%- icon('arrowUpRight', 17, 'doctor-hours-arrow') %>
+            </div>
+            <a class="btn btn-primary btn-block doctor-book" href="/appointments?dept=<%= d.dept %>&amp;doctor=<%= encodeURIComponent(d.name) %>">Book with <%= d.name.split(' ').slice(-1)[0] %> <%- icon('arrow', 15) %></a>
+          </article>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt">
+    <div class="wrap split">
+      <img src="/images/care.jpg" width="900" height="675" alt="A physician reviewing a treatment plan with a patient in a bright exam room" />
+      <div>
+        <span class="eyebrow">Why families choose us</span>
+        <h2>Modern medicine, delivered with patience.</h2>
+        <p>We built Cedar Ridge around the small things that make a hospital stay bearable: clear answers, short waits and staff who remember you between visits.</p>
+        <ul class="checks">
+          <li><span class="tick" aria-hidden="true"><%- icon('check', 13) %></span><span><b>Same-day diagnostics</b><span>Laboratory, X-ray and ultrasound results usually ready within 4 hours.</span></span></li>
+          <li><span class="tick" aria-hidden="true"><%- icon('check', 13) %></span><span><b>Transparent pricing</b><span>Written cost estimate before any procedure — no surprise bills.</span></span></li>
+          <li><span class="tick" aria-hidden="true"><%- icon('check', 13) %></span><span><b>Medicare, Medicaid &amp; most insurance accepted</b><span>We bill Medicare, Medicaid and major commercial plans directly so you can focus on recovery.</span></span></li>
+          <li><span class="tick" aria-hidden="true"><%- icon('check', 13) %></span><span><b>Family-friendly visiting</b><span>Flexible visiting hours and a children's play area on the ground floor.</span></span></li>
+        </ul>
+        <a class="btn btn-primary" href="/contact">Plan your visit</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="sec-head reveal" style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;max-width:none;flex-wrap:wrap">
+        <div style="max-width:56ch">
+          <span class="eyebrow">Patient stories</span>
+          <h2>Care you can hear in their words.</h2>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="/stories">All <%= storyCount %> stories</a>
+      </div>
+      <div class="story-grid">
+        <% stories.forEach(function (s) { %>
+          <article class="story-card reveal">
+            <div class="sc-head">
+              <% if (s.photo) { %>
+                <img src="<%= s.photo %>" width="52" height="52" alt="Portrait of <%= s.name %>" />
+              <% } else { %>
+                <span class="avatar" aria-hidden="true"><%= s.initials %></span>
+              <% } %>
+              <span>
+                <h3><%= s.headline %></h3>
+                <span class="sc-meta"><%= s.name %>, <%= s.age %> · <%= s.city %>, TX</span>
+              </span>
+            </div>
+            <blockquote>“<%= s.quote %>”</blockquote>
+            <div class="sc-foot"><span class="chip"><%= deptName(s.dept) %></span><span class="chip"><%= s.year %></span></div>
+          </article>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Inside Cedar Ridge</span>
+        <h2>A look around the hospital.</h2>
+        <p>Emergency, maternity, pediatrics and imaging — the four places most of our patients meet us first.</p>
+      </div>
+      <div class="photo-grid">
+        <a class="photo-card wide" href="/departments">
+          <img src="/images/emergency.jpg" width="1200" height="675" alt="Nurse at the triage desk in the emergency department" />
+          <figcaption>Emergency Department<span>Open 24 hours</span></figcaption>
+        </a>
+        <a class="photo-card" href="/departments">
+          <img src="/images/maternity.jpg" width="1200" height="1200" alt="A mother holding her newborn in a hospital maternity suite" />
+          <figcaption>Maternity<span>Private suites</span></figcaption>
+        </a>
+        <a class="photo-card" href="/departments">
+          <img src="/images/pediatrics.jpg" width="1200" height="900" alt="A pediatrician examining a smiling child" />
+          <figcaption>Pediatrics<span>Child-friendly rooms</span></figcaption>
+        </a>
+        <a class="photo-card" href="/departments">
+          <img src="/images/imaging.jpg" width="1200" height="675" alt="CT scanner in the hospital imaging suite" />
+          <figcaption>Imaging<span>CT, MRI, ultrasound</span></figcaption>
+        </a>
+        <a class="photo-card" href="/patient-info">
+          <img src="/images/pharmacy.jpg" width="1000" height="1000" alt="Pharmacist handing a prescription to a patient" />
+          <figcaption>Pharmacy<span>Open 24 hours</span></figcaption>
+        </a>
+        <a class="photo-card" href="/about">
+          <img src="/images/lobby.jpg" width="1100" height="1100" alt="The main reception and waiting area" />
+          <figcaption>Main lobby<span>Reception and waiting</span></figcaption>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta-band reveal">
+        <div>
+          <h2>Ready when you are.</h2>
+          <p>Book online, walk in, or call our 24-hour line. New patients are always welcome.</p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn btn-primary" href="/appointments">Book appointment</a>
+          <a class="btn btn-ghost" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)" href="tel:<%= phone.erHref %>">Call the hospital</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<%- include('partials/footer') %>

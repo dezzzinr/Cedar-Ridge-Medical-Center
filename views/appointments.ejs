@@ -1,0 +1,146 @@
+<%- include('partials/head', { title, description }) %>
+<%- include('partials/header', { active, address, phone }) %>
+
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <div class="crumb">Home / Appointments</div>
+      <h1>Book an appointment</h1>
+      <p>Choose a department and time that suits you. We will confirm by phone or text within one business hour.</p>
+    </div>
+  </div>
+
+  <section class="band">
+    <div class="wrap form-layout">
+      <div class="card">
+        <% if (booked) { %>
+          <div class="success" id="booked">
+            <div class="badge" aria-hidden="true"><%- icon('check', 30) %></div>
+            <h3>Request received</h3>
+            <p style="font-size:.92rem">Thank you, <b><%= booked.name.split(' ')[0] %></b>. Our front desk will call you to confirm.</p>
+            <div class="summary">
+              <div><span>Reference</span><b><%= booked.ref %></b></div>
+              <div><span>Department</span><b><%= booked.deptLabel %></b></div>
+              <div><span>Doctor</span><b><%= booked.doctor %></b></div>
+              <div><span>Date</span><b><%= prettyDate(booked.date) %></b></div>
+              <div><span>Time</span><b><%= booked.time %></b></div>
+              <div><span>Phone</span><b><%= booked.phone %></b></div>
+            </div>
+            <a class="btn btn-ghost btn-block" href="/appointments">Book another appointment</a>
+          </div>
+        <% } else { %>
+          <div id="formWrap">
+            <h2 style="font-size:1.35rem">Appointment request</h2>
+            <p style="font-size:.92rem;margin-bottom:24px">Fields marked <span class="req">*</span> are required. For a medical emergency, call <b>911</b> immediately instead of booking online.</p>
+
+            <% if (errors.form) { %>
+              <div class="alert alert-error" role="alert"><%- icon('alert', 17) %><span><%= errors.form %></span></div>
+            <% } %>
+
+            <form id="bookForm" action="/appointments" method="post" novalidate>
+              <div class="grid2">
+                <div class="field">
+                  <label for="ptName">Full name <span class="req">*</span></label>
+                  <input id="ptName" name="name" type="text" autocomplete="name" placeholder="e.g. Jordan Alvarez" value="<%= values.name || '' %>" required aria-describedby="err-ptName" />
+                  <div class="err" id="err-ptName" data-err="ptName"><%= errors.name || '' %></div>
+                </div>
+                <div class="field">
+                  <label for="ptPhone">Phone number <span class="req">*</span></label>
+                  <input id="ptPhone" name="phone" type="tel" autocomplete="tel" placeholder="(512) 555-0142" value="<%= values.phone || '' %>" required aria-describedby="err-ptPhone" />
+                  <div class="err" id="err-ptPhone" data-err="ptPhone"><%= errors.phone || '' %></div>
+                </div>
+              </div>
+
+              <div class="grid2">
+                <div class="field">
+                  <label for="ptEmail">Email <span class="hint">(optional)</span></label>
+                  <input id="ptEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" value="<%= values.email || '' %>" aria-describedby="err-ptEmail" />
+                  <div class="err" id="err-ptEmail" data-err="ptEmail"><%= errors.email || '' %></div>
+                </div>
+                <div class="field">
+                  <label for="ptPatient">Patient type</label>
+                  <select id="ptPatient" name="patient">
+                    <% patientTypes.forEach(function (t) { %>
+                      <option <%= values.patient === t ? 'selected' : '' %>><%= t %></option>
+                    <% }); %>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid2">
+                <div class="field">
+                  <label for="ptDept">Department <span class="req">*</span></label>
+                  <select id="ptDept" name="dept" required aria-describedby="err-ptDept">
+                    <option value="">Select a department</option>
+                    <% departments.forEach(function (d) { %>
+                      <option value="<%= d.id %>" <%= values.dept === d.id ? 'selected' : '' %>><%= d.name %></option>
+                    <% }); %>
+                  </select>
+                  <div class="err" id="err-ptDept" data-err="ptDept"><%= errors.dept || '' %></div>
+                </div>
+                <div class="field">
+                  <label for="ptDoctor">Preferred doctor</label>
+                  <select id="ptDoctor" name="doctor" aria-describedby="err-ptDoctor">
+                    <option value="">Any available physician</option>
+                    <% doctors.forEach(function (d) { %>
+                      <option value="<%= d.name %>" <%= values.doctor === d.name ? 'selected' : '' %>><%= d.name %> — <%= d.role %></option>
+                    <% }); %>
+                  </select>
+                  <div class="err" id="err-ptDoctor" data-err="ptDoctor"><%= errors.doctor || '' %></div>
+                </div>
+              </div>
+
+              <div class="grid2">
+                <div class="field">
+                  <label for="ptDate">Preferred date <span class="req">*</span></label>
+                  <input id="ptDate" name="date" type="date" min="<%= today %>" value="<%= values.date || today %>" required aria-describedby="err-ptDate" />
+                  <div class="err" id="err-ptDate" data-err="ptDate"><%= errors.date || '' %></div>
+                </div>
+                <div class="field">
+                  <label for="ptTime">Preferred time <span class="req">*</span></label>
+                  <select id="ptTime" name="time" required aria-describedby="err-ptTime">
+                    <option value="">Select a time</option>
+                    <% timeSlots.forEach(function (t) { %>
+                      <option <%= values.time === t ? 'selected' : '' %>><%= t %></option>
+                    <% }); %>
+                  </select>
+                  <div class="err" id="err-ptTime" data-err="ptTime"><%= errors.time || '' %></div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="ptReason">Reason for visit <span class="hint">(optional)</span></label>
+                <textarea id="ptReason" name="reason" placeholder="Briefly describe your symptoms or what you would like reviewed"><%= values.reason || '' %></textarea>
+              </div>
+
+              <button class="btn btn-primary btn-block" type="submit" id="bookSubmit">Request appointment</button>
+              <p class="form-note"><%- icon('shield', 15) %> Your details are kept confidential and used only to manage this appointment. Demo data is stored on the server in this project's <code>data/</code> folder.</p>
+            </form>
+          </div>
+
+          <div id="successWrap" hidden></div>
+        <% } %>
+      </div>
+
+      <div>
+        <div class="card aside-card" style="margin-bottom:18px">
+          <h3>What to expect</h3>
+          <ul class="info-list">
+            <li><%- icon('clock', 16) %><span>Arrive 15 minutes early for check-in at the front desk.</span></li>
+            <li><%- icon('clipboard', 16) %><span>Bring any previous test results, scans or a referral letter.</span></li>
+            <li><%- icon('calendar', 16) %><span>Your copay is collected at check-in; we bill your insurer directly.</span></li>
+            <li><%- icon('pin', 16) %><span>Bring a companion if you may need help getting home afterwards.</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="display:flex;justify-content:space-between;align-items:center">Your requests <span class="chip" id="apptCount">0</span></h3>
+          <div id="apptList" data-endpoint="/api/appointments">
+            <p class="empty">Loading your requests…</p>
+          </div>
+          <noscript><p class="empty">Enable JavaScript to see and manage your saved requests.</p></noscript>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<%- include('partials/footer') %>

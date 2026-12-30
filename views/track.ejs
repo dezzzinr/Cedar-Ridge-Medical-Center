@@ -1,0 +1,47 @@
+<%- include('partials/head', { title, description }) %>
+<%- include('partials/header', { active, address, phone }) %>
+
+<main id="main">
+  <section class="band track-hero">
+    <div class="wrap" style="max-width:760px">
+      <span class="eyebrow">Track your care</span>
+      <h1>Look up your record and bill.</h1>
+      <p class="lede">Enter the patient reference code from your registration letter, discharge paperwork or invoice — it looks like <code class="ref">PT-4F7K-2M9Q</code>.</p>
+
+      <form class="track-form card" method="get" action="/track" role="search" id="trackForm">
+        <div class="field">
+          <label for="ref">Patient reference code</label>
+          <input id="ref" name="ref" value="<%= ref %>" placeholder="PT-4F7K-2M9Q" autocomplete="off" spellcheck="false" required />
+          <span class="hint">Capital letters and numbers, with dashes. Case doesn't matter.</span>
+        </div>
+        <button class="btn btn-primary" type="submit">Look up my record</button>
+      </form>
+
+      <% if (notFound) { %>
+        <div class="alert alert-error" role="alert" style="margin-top:18px">
+          <%- icon('alert', 16) %>
+          <span>No record matches <b><%= notFound %></b>. Check the code on your paperwork, or call reception on <a href="tel:<%= phone.deskHref %>"><%= phone.desk %></a>.</span>
+        </div>
+      <% } %>
+
+      <div class="track-help">
+        <div class="card">
+          <b>Can't find your code?</b>
+          <p>It's on your appointment confirmation, discharge summary and any invoice. Reception can read it back to you over the phone.</p>
+        </div>
+        <div class="card">
+          <b>Ready to pay?</b>
+          <p>Open the look-up and every unpaid invoice has a <em>Pay this bill</em> button with our bank details ready to copy.</p>
+        </div>
+      </div>
+
+      <p class="track-privacy">
+        <%- icon('shield', 15) %>
+        This page shows a summary with personal details masked. For the full record — or to change who can see it — call
+        <a href="tel:<%= phone.deskHref %>"><%= phone.desk %></a>.
+      </p>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>
