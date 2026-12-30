@@ -470,4 +470,7 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app, start };
+// Vercel's Express runtime expects the exported value itself to be the app.
+// Keep start available for local tooling without wrapping the app in an object.
+app.start = start;
+module.exports = app;
