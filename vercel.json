@@ -1,11 +1,7 @@
 {
   "functions": {
     "server.js": {
-      "includeFiles": [
-        "views/**",
-        "data/**",
-        "assets/**"
-      ]
+      "includeFiles": "{views/**,data/**,assets/**}"
     }
   }
 }
